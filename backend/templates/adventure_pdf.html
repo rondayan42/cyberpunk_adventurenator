@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ project.title }} — Cyberpunk RED</title>
+<style>
+  {% if options.theme == 'noir_dark' %}
+  :root {
+    --page-bg: #0D0F16;
+    --surface: #151926;
+    --surface-alt: #1C2133;
+    --ink: #EEF2F7;
+    --muted: #94A3B8;
+    --red: #E61E2A;
+    --red-dark: #9B111E;
+    --red-tint: #231117;
+    --cyan: #06B6D4;
+    --amber: #F59E0B;
+    --green: #10B981;
+    --border: #2B3348;
+    --table-stripe: #181D2B;
+    --read-aloud-bg: #1B1218;
+  }
+  {% elif options.theme == 'print_friendly' %}
+  :root {
+    --page-bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-alt: #F6F6F6;
+    --ink: #111111;
+    --muted: #4B5563;
+    --red: #991B1B;
+    --red-dark: #450A0A;
+    --red-tint: #F9FAFB;
+    --cyan: #1F2937;
+    --amber: #374151;
+    --green: #1F2937;
+    --border: #D1D5DB;
+    --table-stripe: #F3F4F6;
+    --read-aloud-bg: #F3F4F6;
+  }
+  {% else %}
+  /* Official R. Talsorian Cyberpunk RED Book Style */
+  :root {
+    --page-bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-alt: #FAF6F5;
+    --ink: #16171C;
+    --muted: #585D6A;
+    --red: #CC1E25;
+    --red-dark: #8E1117;
+    --red-tint: #FBECE7;
+    --cyan: #0369A1;
+    --amber: #B45309;
+    --green: #047857;
+    --border: #E2D5D2;
+    --table-stripe: #F9E3DC;
+    --read-aloud-bg: #FDF2F0;
+  }
+  {% endif %}
+
+  @page {
+    size: {{ options.page_size }};
+    margin: 0.62in 0.58in 0.68in 0.58in;
+    background: var(--page-bg);
+    @top-left {
+      content: "{{ project.title | upper | replace('\"', '') }}";
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-size: 8.5pt;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      border-bottom: 2px solid var(--red);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    @top-right {
+      content: "CYBERPUNK RED // {{ project.year_setting | upper | replace('\"', '') }}";
+      font-family: "Consolas", monospace;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: var(--red);
+      border-bottom: 2px solid var(--red);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    @bottom-left {
+      content: "{{ project.author | replace('\"', '') }} · {{ project.version }}";
+      font-family: "Consolas", monospace;
+      font-size: 7.5pt;
+      color: var(--muted);
+      border-top: 1.5px solid var(--red);
+      padding-top: 4px;
+    }
+    @bottom-right {
+      content: "PG " counter(page) " / " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9pt;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--red);
+      border-top: 1.5px solid var(--red);
+      padding-top: 4px;
+    }
+  }
+
+  @page :first {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 9.4pt;
+    line-height: 1.46;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* ---------------- COVER PAGE ---------------- */
+  .cover-page {
+    position: relative;
+    width: 100%;
+    height: {% if options.page_size == 'A4' %}297mm{% else %}11in{% endif %};
+    background: #090A0F;
+    color: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.65in;
+    page-break-after: always;
+  }
+
+  .cover-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+  }
+
+  .cover-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9,10,15,0.72) 0%, rgba(9,10,15,0.45) 42%, rgba(9,10,15,0.94) 100%);
+  }
+
+  .cover-frame {
+    position: absolute;
+    inset: 22px;
+    border: 2px solid #E61E2A;
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+    pointer-events: none;
+  }
+
+  .cover-top, .cover-mid, .cover-bottom { position: relative; z-index: 2; }
+
+  .cover-kicker {
+    display: inline-block;
+    background: #E61E2A;
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: 10pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+  }
+
+  .cover-packet-pill {
+    display: inline-block;
+    margin-left: 10px;
+    border: 1px solid #06B6D4;
+    color: #06B6D4;
+    font-family: Consolas, monospace;
+    font-size: 8.5pt;
+    font-weight: 700;
+    padding: 5px 10px;
+    text-transform: uppercase;
+  }
+
+  .cover-title {
+    margin: 18px 0 8px 0;
+    font-size: 40pt;
+    line-height: 0.96;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    color: #FFFFFF;
+    text-shadow: 0 4px 24px rgba(230, 30, 42, 0.45);
+  }
+
+  .cover-subtitle {
+    font-size: 13.5pt;
+    font-weight: 600;
+    color: #E2E8F0;
+    margin: 0 0 14px 0;
+    border-left: 4px solid #E61E2A;
+    padding-left: 12px;
+  }
+
+  .cover-tagline {
+    font-size: 10.5pt;
+    font-style: italic;
+    color: #CBD5E1;
+    max-width: 88%;
+    line-height: 1.5;
+  }
+
+  .cover-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: rgba(15, 18, 28, 0.88);
+    border: 1px solid rgba(230, 30, 42, 0.65);
+    border-left: 5px solid #E61E2A;
+    padding: 14px 16px;
+    margin-top: 22px;
+  }
+
+  .cover-meta-item .lbl {
+    font-family: Consolas, monospace;
+    font-size: 7pt;
+    text-transform: uppercase;
+    color: #F87171;
+    letter-spacing: 0.08em;
+    display: block;
+  }
+
+  .cover-meta-item .val {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .cover-tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .cover-tag {
+    font-family: Consolas, monospace;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #E2E8F0;
+  }
+
+  .cover-footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid rgba(255,255,255,0.18);
+    padding-top: 12px;
+    font-family: Consolas, monospace;
+    font-size: 8pt;
+    color: #94A3B8;
+  }
+
+  /* ---------------- HEADINGS & R. TALSORIAN ACCENTS ---------------- */
+  .section-break { page-break-before: always; }
+
+  .chapter-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--red);
+    padding-bottom: 5px;
+    margin: 0 0 14px 0;
+    page-break-after: avoid;
+  }
+
+  .chapter-banner h1 {
+    margin: 0;
+    font-size: 18pt;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+  }
+
+  .chapter-banner .sq-accent {
+    width: 16px;
+    height: 16px;
+    background: var(--red);
+    flex-shrink: 0;
+  }
+
+  .sub-header {
+    font-size: 11.2pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    margin: 14px 0 6px 0;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    page-break-after: avoid;
+  }
+
+  .sub-header .tri { color: var(--red); font-size: 9pt; }
+
+  .two-col {
+    column-count: 2;
+    column-gap: 20px;
+  }
+
+  .span-all { column-span: all; }
+  .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+
+  /* ---------------- BOXES & CALLOUTS ---------------- */
+  .read-aloud {
+    background: var(--read-aloud-bg);
+    border-left: 4px solid var(--red);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 12px;
+    margin: 8px 0 10px 0;
+    font-style: italic;
+    break-inside: avoid;
+  }
+
+  .read-aloud .ra-label {
+    font-style: normal;
+    font-family: Consolas, monospace;
+    font-size: 7.2pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--red);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .gm-secret-box {
+    background: var(--surface-alt);
+    border: 1.5px solid var(--red);
+    padding: 10px 13px;
+    margin: 10px 0;
+    break-inside: avoid;
+  }
+
+  .gm-secret-box .box-title {
+    font-family: Consolas, monospace;
+    font-size: 8pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  .fail-forward-box {
+    background: var(--surface-alt);
+    border-left: 3px solid var(--amber);
+    padding: 6px 10px;
+    margin: 7px 0;
+    font-size: 8.6pt;
+    break-inside: avoid;
+  }
+
+  .fail-forward-box strong { color: var(--amber); }
+
+  /* ---------------- OFFICIAL RED TABLES ---------------- */
+  table.cpr-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 8.4pt;
+    break-inside: avoid;
+  }
+
+  table.cpr-table th {
+    background: var(--red);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 5px 7px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 7.8pt;
+  }
+
+  table.cpr-table td {
+    padding: 5px 7px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  table.cpr-table tbody tr:nth-child(odd) { background: var(--table-stripe); }
+  table.cpr-table tbody tr:nth-child(even) { background: var(--surface); }
+  table.cpr-table { border-bottom: 2px solid var(--red); }
+
+  /* ---------------- TOC ---------------- */
+  .toc-list { list-style: none; padding: 0; margin: 10px 0; }
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--border);
+    font-weight: 700;
+  }
+  .toc-item .toc-cat { color: var(--red); font-family: Consolas, monospace; font-size: 8pt; margin-right: 8px; }
+  .toc-item .toc-sub { font-weight: 400; color: var(--muted); font-size: 8.4pt; }
+
+  /* ---------------- BEAT CARDS IN MANUSCRIPT ---------------- */
+  .beat-block {
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--red);
+    background: var(--surface);
+    padding: 10px 13px;
+    margin-bottom: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .beat-inner-2col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .beat-block.type-hook { border-top-color: #D97706; }
+  .beat-block.type-development { border-top-color: #0284C7; }
+  .beat-block.type-cliffhanger { border-top-color: #CC1E25; }
+  .beat-block.type-climax { border-top-color: #BE123C; }
+  .beat-block.type-resolution { border-top-color: #059669; }
+  .beat-block.type-side_quest { border-top-color: #7C3AED; }
+  .beat-block.type-downtime { border-top-color: #475569; }
+
+  .beat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .beat-badge {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 7.4pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    background: var(--red);
+    color: #FFFFFF;
+  }
+  .type-hook .beat-badge { background: #D97706; }
+  .type-development .beat-badge { background: #0284C7; }
+  .type-cliffhanger .beat-badge { background: #CC1E25; }
+  .type-climax .beat-badge { background: #BE123C; }
+  .type-resolution .beat-badge { background: #059669; }
+  .type-side_quest .beat-badge { background: #7C3AED; }
+  .type-downtime .beat-badge { background: #475569; }
+
+  .beat-title { font-size: 11pt; font-weight: 800; margin: 0; }
+  .beat-meta { font-family: Consolas, monospace; font-size: 7.6pt; color: var(--muted); }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .entity-pill {
+    font-family: Consolas, monospace;
+    font-size: 7.2pt;
+    padding: 2px 6px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  /* ---------------- NPC STATBLOCK CARD ---------------- */
+  .statblock-card {
+    border: 1.5px solid var(--red);
+    background: var(--surface);
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+
+  .sb-header {
+    background: #14161E;
+    color: #FFFFFF;
+    padding: 7px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--red);
+  }
+  .sb-name { font-size: 11.5pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; }
+  .sb-tier {
+    background: var(--red);
+    color: #FFFFFF;
+    font-family: Consolas, monospace;
+    font-size: 7.5pt;
+    font-weight: 800;
+    padding: 2px 8px;
+    text-transform: uppercase;
+  }
+
+  .sb-body { padding: 8px 11px; font-size: 8.5pt; }
+
+  .stat-grid-10 {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    border: 1px solid var(--red);
+    margin-bottom: 7px;
+    text-align: center;
+  }
+  .stat-cell .k {
+    background: var(--red);
+    color: #FFFFFF;
+    font-family: Consolas, monospace;
+    font-size: 7pt;
+    font-weight: 800;
+    padding: 2px 0;
+  }
+  .stat-cell .v {
+    font-weight: 800;
+    font-size: 9.5pt;
+    padding: 3px 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+
+  .derived-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    background: var(--red-tint);
+    padding: 5px 8px;
+    margin-bottom: 7px;
+    border-left: 3px solid var(--red);
+    font-family: Consolas, monospace;
+    font-size: 8pt;
+  }
+
+  .three-goon-bar {
+    background: var(--red-tint);
+    border: 1.5px solid var(--red);
+    padding: 7px 10px;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    font-family: Consolas, monospace;
+    font-weight: 800;
+    font-size: 8.8pt;
+  }
+
+  /* ---------------- CLOCKS & FACTIONS ---------------- */
+  .clock-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
+  .clock-card {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    background: var(--surface-alt);
+    padding: 9px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    break-inside: avoid;
+  }
+
+  /* ---------------- SCREAMSHEET HANDOUT (Corebook p. 427/429) ---------------- */
+  .handout-page {
+    page-break-before: always;
+    break-inside: avoid;
+  }
+
+  .nct-sheet {
+    background: #FFFFFF;
+    color: #111111;
+    border: 2px solid #111111;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .nct-statusbar {
+    background: #14151A;
+    color: #FFFFFF;
+    padding: 5px 14px;
+    display: flex;
+    justify-content: space-between;
+    font-family: Consolas, monospace;
+    font-size: 8.5pt;
+    font-weight: 700;
+  }
+
+  .nct-masthead {
+    background: #FFFFFF;
+    padding: 12px 16px 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid #CC1E25;
+  }
+  .nct-logo {
+    font-size: 24pt;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    color: #111111;
+  }
+  .nct-logo span { color: #CC1E25; }
+
+  .nct-tabs {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    background: #14151A;
+    gap: 2px;
+    padding: 3px;
+  }
+  .nct-tab {
+    text-align: center;
+    color: #E2E8F0;
+    font-size: 7.2pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 4px 2px;
+    background: #232630;
+  }
+  .nct-tab.active {
+    background: #CC1E25;
+    color: #FFFFFF;
+  }
+
+  .nct-content {
+    padding: 16px;
+    column-count: 2;
+    column-gap: 20px;
+  }
+  .nct-article { margin-bottom: 16px; break-inside: avoid; }
+  .nct-article h2 {
+    margin: 0 0 3px 0;
+    font-size: 13pt;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #111111;
+  }
+  .nct-byline { font-style: italic; color: #555; font-size: 8.2pt; margin-bottom: 6px; }
+  .nct-link { color: #0369A1; font-size: 8pt; font-weight: 700; margin-top: 3px; display: block; }
+  .nct-ad {
+    column-span: all;
+    background: #14151A;
+    color: #FFFFFF;
+    border: 2px solid #CC1E25;
+    padding: 10px 14px;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .nct-ad .ad-t { font-size: 11pt; font-weight: 900; color: #FACC15; letter-spacing: 0.05em; }
+
+  /* Agent ZChat Handout */
+  .zchat-device {
+    max-width: 520px;
+    margin: 14px auto;
+    background: #0D1018;
+    color: #F1F5F9;
+    border: 2px solid #06B6D4;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .zchat-header {
+    background: #151B28;
+    border-bottom: 2px solid #E61E2A;
+    padding: 10px 14px;
+    font-family: Consolas, monospace;
+    font-size: 8.5pt;
+    font-weight: 800;
+    color: #06B6D4;
+    display: flex;
+    justify-content: space-between;
+  }
+  .zchat-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .zmsg {
+    max-width: 82%;
+    padding: 9px 12px;
+    border-radius: 4px;
+    font-size: 9.2pt;
+  }
+  .zmsg.in { align-self: flex-start; background: #1E2538; border-left: 3px solid #E61E2A; }
+  .zmsg.out { align-self: flex-end; background: #102B36; border-right: 3px solid #06B6D4; }
+  .zmsg .meta { font-family: Consolas, monospace; font-size: 7pt; color: #94A3B8; margin-bottom: 3px; }
+
+  /* Classified Corporate Memo Handout */
+  .corp-memo {
+    background: #FBF9F5;
+    color: #111111;
+    border: 2px solid #111111;
+    padding: 20px 24px;
+    font-family: Consolas, "Courier New", monospace;
+    position: relative;
+  }
+  .corp-stamp {
+    display: inline-block;
+    border: 2.5px solid #CC1E25;
+    color: #CC1E25;
+    font-weight: 900;
+    font-size: 10pt;
+    padding: 3px 10px;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  .corp-fields { border-top: 2px solid #111; border-bottom: 2px solid #111; padding: 8px 0; margin-bottom: 14px; font-size: 8.8pt; }
+  .corp-body { white-space: pre-wrap; font-size: 9.2pt; line-height: 1.55; }
+
+  .svg-frame {
+    margin: 10px 0 14px 0;
+    border: 1.5px solid var(--border);
+    padding: 6px;
+    background: var(--surface);
+    break-inside: avoid;
+  }
+
+  .legend-bar {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-family: Consolas, monospace;
+    font-size: 7.4pt;
+    color: var(--muted);
+    padding: 4px 6px 2px 6px;
+  }
+
+  .img-embed {
+    max-width: 100%;
+    max-height: 360px;
+    display: block;
+    margin: 8px auto;
+    border: 1.5px solid var(--border);
+  }
+
+  p { margin: 4px 0 7px 0; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+</style>
+</head>
+<body>
+
+{% if options.include_cover %}
+<div class="cover-page">
+  {% if cover_image_data_uri %}
+    <img class="cover-bg-img" src="{{ cover_image_data_uri }}" alt="Cover Art">
+  {% else %}
+    {{ cover_svg | safe }}
+  {% endif %}
+  <div class="cover-overlay"></div>
+  <div class="cover-frame"></div>
+
+  <div class="cover-top">
+    <span class="cover-kicker">CYBERPUNK RED // {{ format_label }}</span>
+    {% if options.packet_mode == 'player_handouts' %}
+      <span class="cover-packet-pill">PLAYER HANDOUT PACKET (NO SPOILERS)</span>
+    {% elif options.packet_mode == 'gm_runbook' %}
+      <span class="cover-packet-pill">GM COMPACT RUNBOOK</span>
+    {% endif %}
+  </div>
+
+  <div class="cover-mid">
+    <h1 class="cover-title">{{ project.title }}</h1>
+    {% if project.subtitle %}
+      <p class="cover-subtitle">{{ project.subtitle }}</p>
+    {% endif %}
+    {% if project.tagline %}
+      <p class="cover-tagline">"{{ project.tagline }}"</p>
+    {% endif %}
+
+    <div class="cover-meta-grid">
+      <div class="cover-meta-item">
+        <span class="lbl">Setting / District</span>
+        <span class="val">{{ project.primary_district }}</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="lbl">Recommended Crew</span>
+        <span class="val">{{ project.party_size }} Edgerunners · {{ project.team_archetype }}</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="lbl">Scope &amp; Playtime</span>
+        <span class="val">{{ project.episodes | length }} Ep · ~{{ estimated_hours }} hrs</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="lbl">Job Pay Tier</span>
+        <span class="val">{{ project.rewards.job_tier }}</span>
+      </div>
+    </div>
+
+    {% if project.genre_tags %}
+    <div class="cover-tags">
+      {% for tag in project.genre_tags %}
+        <span class="cover-tag">{{ tag }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-footer-bar">
+      <span>WRITTEN BY {{ project.author | upper }} · {{ project.version }}</span>
+      <span>{{ project.year_setting | upper }}</span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ==================== PLAYER-SAFE HANDOUT PACKET MODE ==================== #}
+{% if options.packet_mode == 'player_handouts' %}
+  <div class="chapter-banner">
+    <h1>PLAYER BRIEFING &amp; FIELD DOSSIER</h1>
+    <div class="sq-accent"></div>
+  </div>
+  {% if project.player_pitch %}
+  <div class="read-aloud">
+    <span class="ra-label">THE WORD ON THE STREET</span>
+    {{ project.player_pitch | replace('\n', '<br>') | safe }}
+  </div>
+  {% endif %}
+  {% if project.content_warnings %}
+  <p style="font-size:8.4pt;color:var(--muted);"><strong>Content Notes:</strong> {{ project.content_warnings }}</p>
+  {% endif %}
+
+{% else %}
+{# ==================== FULL GM BOOK / RUNBOOK MODE ==================== #}
+
+{% if options.include_toc %}
+<div class="chapter-banner">
+  <h1>TABLE OF CONTENTS</h1>
+  <div class="sq-accent"></div>
+</div>
+<ul class="toc-list">
+  {% if options.include_overview %}
+  <li class="toc-item"><span><span class="toc-cat">01 //</span> MISSION BRIEF, GM TRUTH &amp; LIFEPATH HOOKS</span><span class="toc-sub">Overview</span></li>
+  {% endif %}
+  {% if options.include_factions_clocks and (project.factions or project.clocks) %}
+  <li class="toc-item"><span><span class="toc-cat">02 //</span> FACTIONS &amp; TICKING CLOCKS</span><span class="toc-sub">{{ project.factions | length }} Factions · {{ project.clocks | length }} Clocks</span></li>
+  {% endif %}
+  {% if options.include_beat_charts and project.campaign_beat_chart.nodes %}
+  <li class="toc-item"><span><span class="toc-cat">03 //</span> MASTER CAMPAIGN ARC BEAT CHART</span><span class="toc-sub">{{ project.campaign_beat_chart.nodes | length }} Arc Nodes</span></li>
+  {% endif %}
+  {% for ep in project.episodes %}
+  <li class="toc-item"><span><span class="toc-cat">EP {{ "%02d" | format(ep.number) }} //</span> {{ ep.title | upper }}</span><span class="toc-sub">{{ ep.beat_chart.nodes | length }} Beats</span></li>
+  {% endfor %}
+  {% if options.include_locations and project.locations %}
+  <li class="toc-item"><span><span class="toc-cat">LOC //</span> NIGHT CITY LOCATIONS &amp; TACTICAL SITES</span><span class="toc-sub">{{ project.locations | length }} Locations</span></li>
+  {% endif %}
+  {% if options.include_npcs and project.npcs %}
+  <li class="toc-item"><span><span class="toc-cat">CAST //</span> DRAMATIS PERSONAE &amp; STATBLOCKS</span><span class="toc-sub">{{ project.npcs | length }} NPCs</span></li>
+  {% endif %}
+  {% if options.include_encounters and (project.encounters or project.random_encounters) %}
+  <li class="toc-item"><span><span class="toc-cat">FNF //</span> FRIDAY NIGHT FIREFIGHT ENCOUNTERS</span><span class="toc-sub">{{ project.encounters | length }} Encounters</span></li>
+  {% endif %}
+  {% if options.include_net_architectures and project.net_architectures %}
+  <li class="toc-item"><span><span class="toc-cat">NET //</span> NET ARCHITECTURES &amp; BLACK ICE</span><span class="toc-sub">{{ project.net_architectures | length }} Subnets</span></li>
+  {% endif %}
+  {% if options.include_rewards %}
+  <li class="toc-item"><span><span class="toc-cat">PAY //</span> REWARDS, LOOT, IP &amp; AFTERMATH</span><span class="toc-sub">{{ project.rewards.base_payout_per_pc }}eb/PC</span></li>
+  {% endif %}
+  {% if options.include_handouts and project.handouts %}
+  <li class="toc-item"><span><span class="toc-cat">PROP //</span> TEAR-OUT SCREAMSHEETS &amp; PLAYER HANDOUTS</span><span class="toc-sub">{{ project.handouts | length }} Handouts</span></li>
+  {% endif %}
+</ul>
+{% endif %}
+
+{# ==================== 1. OVERVIEW ==================== #}
+{% if options.include_overview %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>MISSION BRIEF &amp; GM OVERVIEW</h1>
+  <div class="sq-accent"></div>
+</div>
+
+<div class="{{ 'two-col' if options.two_column_scenes else '' }}">
+  {% if project.player_pitch %}
+  <div class="sub-header"><span class="tri">▶</span> BACKGROUND (PLAYER PITCH)</div>
+  <p>{{ project.player_pitch | md }}</p>
+  {% endif %}
+
+  {% if project.rest_of_the_story %}
+  <div class="gm-secret-box">
+    <div class="box-title">▶ THE REST OF THE STORY (GM EYES ONLY)</div>
+    <p>{{ project.rest_of_the_story | md }}</p>
+  </div>
+  {% endif %}
+
+  {% if project.hub_and_campaign_frame %}
+  <div class="sub-header"><span class="tri">▶</span> CAMPAIGN FRAME &amp; HUB</div>
+  <p>{{ project.hub_and_campaign_frame | md }}</p>
+  {% endif %}
+
+  {% if project.atmosphere_mood %}
+  <div class="sub-header"><span class="tri">▶</span> SETTING THE MOOD (ATMOSPHERE)</div>
+  <p>{{ project.atmosphere_mood | md }}</p>
+  {% endif %}
+
+  {% if project.lifepath_hooks %}
+  <div class="sub-header"><span class="tri">▶</span> WEAPONIZING LIFEPATHS</div>
+  <p>{{ project.lifepath_hooks | md }}</p>
+  {% endif %}
+
+  {% if project.content_warnings %}
+  <p style="font-size:8.2pt;color:var(--muted);"><strong>Content Notes:</strong> {{ project.content_warnings }} · <strong>Recommended Rank:</strong> {{ project.recommended_rank }}</p>
+  {% endif %}
+</div>
+
+{% set active_spotlights = project.role_spotlights | selectattr('hook_or_moment') | list %}
+{% if active_spotlights %}
+<div class="sub-header"><span class="tri">▶</span> ROLE SPOTLIGHTS (SOMETHING FOR EVERY EDGERUNNER)</div>
+<table class="cpr-table">
+  <thead><tr><th style="width:20%;">Role</th><th>Spotlight Moment / Opportunity</th></tr></thead>
+  <tbody>
+    {% for rs in active_spotlights %}
+    <tr><td><strong>{{ rs.role }}</strong></td><td>{{ rs.hook_or_moment }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+
+{# ==================== 2. FACTIONS & CLOCKS ==================== #}
+{% if options.include_factions_clocks and (project.factions or project.clocks) %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>FACTIONS &amp; TICKING CLOCKS</h1>
+  <div class="sq-accent"></div>
+</div>
+
+{% if project.clocks %}
+<div class="sub-header"><span class="tri">▶</span> COUNTDOWN &amp; FACTION CLOCKS</div>
+<div class="clock-grid">
+  {% for clk in project.clocks %}
+  <div class="clock-card">
+    <div style="flex-shrink:0;">{{ clock_svgs[clk.id] | safe }}</div>
+    <div>
+      <div style="font-weight:800;font-size:9.8pt;">{{ clk.name }}</div>
+      <div style="font-family:Consolas,monospace;font-size:7.4pt;color:var(--red);margin-bottom:3px;">{{ clk.clock_type | upper }} · {{ clk.filled }}/{{ clk.segments }} SEGMENTS</div>
+      {% if clk.advance_trigger %}<div style="font-size:8pt;"><strong>Trigger:</strong> {{ clk.advance_trigger }}</div>{% endif %}
+      {% if clk.completion_outcome %}<div style="font-size:8pt;"><strong>When Full:</strong> {{ clk.completion_outcome }}</div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if project.factions %}
+<div class="sub-header"><span class="tri">▶</span> THE WEB OF POWER (FACTIONS)</div>
+<table class="cpr-table">
+  <thead>
+    <tr><th style="width:22%;">Faction</th><th style="width:16%;">Turf &amp; Leader</th><th style="width:13%;">Crew Stance</th><th>Goals, Resources &amp; Relations</th></tr>
+  </thead>
+  <tbody>
+    {% for fac in project.factions %}
+    <tr>
+      <td><strong>{{ fac.name }}</strong><br><span style="font-size:7.6pt;color:var(--muted);">{{ fac.faction_type }}</span></td>
+      <td>{{ fac.turf }}<br><span style="font-size:7.6pt;color:var(--muted);">{{ fac.leader }}</span></td>
+      <td><strong style="color:var(--red);">{{ fac.crew_attitude }}</strong></td>
+      <td>
+        {% if fac.goals %}<div><strong>Goal:</strong> {{ fac.goals }}</div>{% endif %}
+        {% if fac.resources %}<div><strong>Assets:</strong> {{ fac.resources }}</div>{% endif %}
+        {% for rel in fac.relations %}
+          <div style="font-size:7.8pt;color:var(--muted);">→ <strong>{{ rel.stance }}</strong> with {{ rel.target_faction }}: {{ rel.notes }}</div>
+        {% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+
+{# ==================== 3. MASTER CAMPAIGN ARC CHART ==================== #}
+{% if options.include_beat_charts and project.campaign_beat_chart.nodes %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>MASTER CAMPAIGN ARC BEAT CHART</h1>
+  <div class="sq-accent"></div>
+</div>
+<div class="svg-frame">
+  {{ campaign_chart_svg | safe }}
+  <div class="legend-bar">
+    <span><strong style="color:#CC1E25;">━━</strong> Main Arc</span>
+    <span><strong style="color:#0284C7;">╌╌</strong> Player Branch</span>
+    <span><strong style="color:#D97706;">···</strong> Fail Forward</span>
+    <span><strong style="color:#7C3AED;">─·─</strong> Optional / Side Quest</span>
+  </div>
+</div>
+{% endif %}
+
+{# ==================== 4. EPISODES, BEAT CHARTS & SCENES ==================== #}
+{% for ep in project.episodes %}
+  {% if options.include_beat_charts or options.include_scenes %}
+  <div class="section-break"></div>
+  <div class="chapter-banner">
+    <h1>{% if project.episodes | length > 1 %}EPISODE {{ ep.number }}: {% endif %}{{ ep.title }}</h1>
+    <div class="sq-accent"></div>
+  </div>
+  {% if ep.subtitle %}<p style="font-style:italic;color:var(--muted);margin-top:-8px;">{{ ep.subtitle }}</p>{% endif %}
+  {% if ep.synopsis %}<p>{{ ep.synopsis }}</p>{% endif %}
+  {% if ep.gm_prep_notes %}
+  <div class="gm-secret-box">
+    <div class="box-title">▶ GM PREP &amp; PACING NOTES</div>
+    <p>{{ ep.gm_prep_notes | replace('\n', '<br>') | safe }}</p>
+  </div>
+  {% endif %}
+
+  {% if options.include_beat_charts and ep.beat_chart.nodes %}
+  <div class="sub-header"><span class="tri">▶</span> BEAT CHART FLOWCHART (~{{ episode_hours[ep.id] }} HRS)</div>
+  <div class="svg-frame">
+    {{ episode_chart_svgs[ep.id] | safe }}
+    <div class="legend-bar">
+      <span><strong style="color:#CC1E25;">━━</strong> Main Path</span>
+      <span><strong style="color:#0284C7;">╌╌</strong> Branch / Choice</span>
+      <span><strong style="color:#D97706;">···</strong> Fail Forward / Escalation</span>
+      <span><strong style="color:#7C3AED;">─·─</strong> Secret / Side Path</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if options.include_scenes and ep.beat_chart.nodes %}
+  <div class="sub-header"><span class="tri">▶</span> SCENE-BY-SCENE RUNBOOK</div>
+  <div>
+    {% for node in ep.beat_chart.nodes %}
+    <div class="beat-block type-{{ node.type }}">
+      <div class="beat-head">
+        <div>
+          <span class="beat-badge">BEAT #{{ loop.index }} · {{ node.type | replace('_', ' ') }}</span>
+          <span class="beat-meta"> {{ node.subtype }}</span>
+        </div>
+        <span class="beat-meta">~{{ node.duration_minutes }} min</span>
+      </div>
+      <h3 class="beat-title">{{ node.title }}</h3>
+
+      {% if node.read_aloud %}
+      <div class="read-aloud">
+        <span class="ra-label">READ ALOUD</span>
+        {{ node.read_aloud | md }}
+      </div>
+      {% endif %}
+
+      <div class="{{ 'beat-inner-2col' if (options.two_column_scenes and node.skill_checks) else '' }}">
+        <div>
+          {% if node.gm_notes %}
+          <p>{{ node.gm_notes | md }}</p>
+          {% elif node.summary %}
+          <p>{{ node.summary | md }}</p>
+          {% endif %}
+
+          {% if node.clues %}
+          <p style="margin-bottom:2px;"><strong>Key Clues &amp; Revelations:</strong></p>
+          <ul>
+            {% for clue in node.clues %}<li>{{ clue | md }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+
+          {% if node.fail_forward %}
+          <div class="fail-forward-box">
+            <strong>Losing the Beat (Fail Forward):</strong> {{ node.fail_forward | md }}
+          </div>
+          {% endif %}
+        </div>
+
+        {% if node.skill_checks %}
+        <div>
+          <table class="cpr-table" style="margin-top:0;">
+            <thead><tr><th>Skill Check</th><th style="width:16%;">DV</th><th>Outcome</th></tr></thead>
+            <tbody>
+              {% for sc in node.skill_checks %}
+              <tr>
+                <td><strong>{{ sc.skill }}</strong>{% if sc.context %}<br><span style="font-size:7.3pt;color:var(--muted);">{{ sc.context }}</span>{% endif %}</td>
+                <td><strong>DV{{ sc.dv }}</strong></td>
+                <td>
+                  {% if sc.success_text %}<div><strong>Pass:</strong> {{ sc.success_text }}</div>{% endif %}
+                  {% if sc.failure_text %}<div style="color:var(--muted);"><strong>Fail:</strong> {{ sc.failure_text }}</div>{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+
+      {% set links = beat_links[node.id] %}
+      {% if links %}
+      <div class="pill-row">
+        {% for lbl in links %}<span class="entity-pill">{{ lbl }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endif %}
+{% endfor %}
+
+{# ==================== 5. LOCATIONS & TACTICAL MAPS ==================== #}
+{% if options.include_locations and project.locations %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>LOCATIONS &amp; TACTICAL ATLAS</h1>
+  <div class="sq-accent"></div>
+</div>
+{% for loc in project.locations %}
+<div class="beat-block avoid-break">
+  <div class="beat-head">
+    <h3 class="beat-title">{{ loc.name }}</h3>
+    <span class="beat-badge">{{ loc.threat_rating }} THREAT · {{ loc.district }}</span>
+  </div>
+  <div class="beat-meta" style="margin-bottom:6px;">{{ loc.zone_type }} · {{ loc.location_role }} · Response: {{ loc.response_time }}</div>
+  {% if loc.read_aloud %}
+  <div class="read-aloud"><span class="ra-label">READ ALOUD</span>{{ loc.read_aloud }}</div>
+  {% endif %}
+  {% if loc.description %}<p>{{ loc.description }}</p>{% endif %}
+  {% if loc.security_details %}<p><strong>Security:</strong> {{ loc.security_details }}</p>{% endif %}
+  {% if loc.entry_exit_points %}<p><strong>Access &amp; Exits:</strong> {{ loc.entry_exit_points }}</p>{% endif %}
+  {% if loc.areas %}
+  <table class="cpr-table">
+    <thead><tr><th style="width:26%;">Zone / Room</th><th>Description &amp; Tactical Cover</th></tr></thead>
+    <tbody>
+      {% for area in loc.areas %}
+      <tr><td><strong>{{ area.name }}</strong></td><td>{{ area.description }}{% if area.tactical_notes %}<br><span style="color:var(--red);"><strong>Tactics:</strong> {{ area.tactical_notes }}</span>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if loc.gm_secrets %}<div class="fail-forward-box"><strong>GM Secret:</strong> {{ loc.gm_secrets }}</div>{% endif %}
+  {% if asset_uris.get(loc.map_image) %}
+    <img class="img-embed" src="{{ asset_uris[loc.map_image] }}" alt="{{ loc.name }} Map">
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{# ==================== 6. CAST & NPC STATBLOCKS ==================== #}
+{% if options.include_npcs and project.npcs %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>DRAMATIS PERSONAE &amp; STATBLOCKS</h1>
+  <div class="sq-accent"></div>
+</div>
+
+{% for npc in project.npcs %}
+<div class="statblock-card">
+  <div class="sb-header">
+    <div>
+      <span class="sb-name">{{ npc.name }}</span>
+      {% if npc.handle %}<span style="font-size:8.6pt;color:#94A3B8;margin-left:8px;">"{{ npc.handle }}"</span>{% endif %}
+    </div>
+    <div>
+      <span style="font-size:8pt;color:#CBD5E1;margin-right:8px;">{{ npc.role }}{% if npc.role_rank %} {{ npc.role_rank }}{% endif %}{% if npc.faction_name %} · {{ npc.faction_name }}{% endif %}</span>
+      <span class="sb-tier">{{ npc.tier }}</span>
+    </div>
+  </div>
+  <div class="sb-body">
+    {% if npc.statblock_mode == 'three_goon' %}
+    <div class="three-goon-bar">
+      <span>3-GOON COMBAT NUMBER: +{{ npc.combat_number }}</span>
+      <span>HP: {{ npc.hp }} (SW {{ npc.seriously_wounded }})</span>
+      <span>ARMOR: {{ npc.armor_name }} (H:{{ npc.head_sp }} / B:{{ npc.body_sp }})</span>
+    </div>
+    {% elif npc.statblock_mode == 'full' %}
+    <div class="stat-grid-10">
+      {% for k, v in [('INT', npc.stats.INT), ('REF', npc.stats.REF), ('DEX', npc.stats.DEX), ('TECH', npc.stats.TECH), ('COOL', npc.stats.COOL), ('WILL', npc.stats.WILL), ('LUCK', npc.stats.LUCK), ('MOVE', npc.stats.MOVE), ('BODY', npc.stats.BODY), ('EMP', npc.stats.EMP)] %}
+      <div class="stat-cell"><div class="k">{{ k }}</div><div class="v">{{ v if v > 0 else '—' }}</div></div>
+      {% endfor %}
+    </div>
+    <div class="derived-bar">
+      <span><strong>HP:</strong> {{ npc.hp }}</span>
+      <span><strong>SW:</strong> {{ npc.seriously_wounded }}</span>
+      <span><strong>DEATH SAVE:</strong> {{ npc.death_save }}</span>
+      <span><strong>HEAD SP:</strong> {{ npc.head_sp }}</span>
+      <span><strong>BODY SP:</strong> {{ npc.body_sp }} ({{ npc.armor_name }})</span>
+    </div>
+    {% else %}
+    <div class="derived-bar">
+      <span><strong>NARRATIVE NPC</strong></span>
+      <span><strong>HP:</strong> {{ npc.hp }}</span>
+      <span><strong>ARMOR:</strong> {{ npc.armor_name }} ({{ npc.body_sp }} SP)</span>
+      <span><strong>ROLE:</strong> {{ npc.role }}</span>
+      <span><strong>FACTION:</strong> {{ npc.faction_name or 'Independent' }}</span>
+    </div>
+    {% endif %}
+
+    {% if npc.weapons %}
+    <table class="cpr-table" style="margin:4px 0 7px 0;">
+      <thead><tr><th>Weapon</th><th>Damage</th><th>ROF</th><th>Ammo</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for w in npc.weapons %}
+        <tr><td><strong>{{ w.name }}</strong> ({{ w.quality }})</td><td><strong>{{ w.damage }}</strong></td><td>{{ w.rof }}</td><td>{{ w.ammo }}</td><td>{{ w.notes }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    {% if npc.skill_bases %}<p><strong>Skill Bases:</strong> {{ npc.skill_bases }}</p>{% endif %}
+    {% if npc.cyberware_gear %}<p><strong>Cyberware &amp; Gear:</strong> {{ npc.cyberware_gear }}</p>{% endif %}
+    {% if npc.cyberdeck_programs %}<p><strong>Cyberdeck Programs:</strong> {{ npc.cyberdeck_programs }}</p>{% endif %}
+    {% if npc.appearance or npc.motivation or npc.tactics or npc.fears_weaknesses %}
+    <div style="border-top:1px dashed var(--border);padding-top:5px;margin-top:5px;">
+      {% if npc.appearance %}<p><strong>Appearance:</strong> {{ npc.appearance }}</p>{% endif %}
+      {% if npc.motivation %}<p><strong>Motivation:</strong> {{ npc.motivation }}</p>{% endif %}
+      {% if npc.fears_weaknesses %}<p><strong>Weakness / Leverage:</strong> {{ npc.fears_weaknesses }}</p>{% endif %}
+      {% if npc.tactics %}<p><strong>Combat Tactics:</strong> {{ npc.tactics }}</p>{% endif %}
+      {% if npc.quotes %}<p style="font-style:italic;color:var(--muted);">{{ npc.quotes }}</p>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{# ==================== 7. COMBAT ENCOUNTERS & RANDOM TABLES ==================== #}
+{% if options.include_encounters and (project.encounters or project.random_encounters) %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>FRIDAY NIGHT FIREFIGHT ENCOUNTERS</h1>
+  <div class="sq-accent"></div>
+</div>
+{% for enc in project.encounters %}
+{% set bal = encounter_balances[enc.id] %}
+<div class="beat-block avoid-break">
+  <div class="beat-head">
+    <h3 class="beat-title">{{ enc.name }}</h3>
+    <span class="beat-badge">{{ enc.encounter_type }} · {{ bal.rating }} ({{ bal.enemy_power }} vs {{ bal.party_power }} PCs)</span>
+  </div>
+  {% if enc.trigger %}<p><strong>Trigger:</strong> {{ enc.trigger }}</p>{% endif %}
+  {% if enc.units %}
+  <table class="cpr-table">
+    <thead><tr><th>Unit</th><th>Tier</th><th>Qty</th><th>Tactical Role</th></tr></thead>
+    <tbody>
+      {% for u in enc.units %}
+      <tr><td><strong>{{ u.name }}</strong></td><td>{{ u.tier }}</td><td>x{{ u.quantity }}</td><td>{{ u.role_in_fight }} {{ u.notes }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if enc.environment_tactics %}<p><strong>Terrain &amp; Tactics:</strong> {{ enc.environment_tactics }}</p>{% endif %}
+  {% if enc.reinforcements %}<p><strong>Reinforcements:</strong> {{ enc.reinforcements }}</p>{% endif %}
+  {% if enc.retreat_morale %}<p><strong>Morale / Retreat:</strong> {{ enc.retreat_morale }}</p>{% endif %}
+  {% if enc.non_combat_resolution %}<p><strong>Non-Combat Bypass:</strong> {{ enc.non_combat_resolution }}</p>{% endif %}
+</div>
+{% endfor %}
+
+{% if project.random_encounters %}
+<div class="sub-header"><span class="tri">▶</span> REGIONAL STREET ENCOUNTER TABLE</div>
+<table class="cpr-table">
+  <thead><tr><th style="width:10%;">Roll</th><th style="width:14%;">Time / Threat</th><th style="width:22%;">Encounter</th><th>Details &amp; Stat Ref</th></tr></thead>
+  <tbody>
+    {% for re in project.random_encounters %}
+    <tr>
+      <td><strong>{{ re.roll_range }}</strong></td>
+      <td>{{ re.time_of_day }}<br><span style="font-size:7.4pt;color:var(--muted);">{{ re.threat_rating }}</span></td>
+      <td><strong>{{ re.title }}</strong></td>
+      <td>{{ re.description }}{% if re.stat_reference %}<br><span style="font-family:Consolas,monospace;font-size:7.5pt;color:var(--red);">Ref: {{ re.stat_reference }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+
+{# ==================== 8. NET ARCHITECTURES ==================== #}
+{% if options.include_net_architectures and project.net_architectures %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>NET ARCHITECTURES &amp; BLACK ICE</h1>
+  <div class="sq-accent"></div>
+</div>
+{% for net in project.net_architectures %}
+{% set cost = net_costs[net.id] %}
+<div class="beat-block avoid-break">
+  <div class="beat-head">
+    <h3 class="beat-title">{{ net.name }}</h3>
+    <span class="beat-badge">{{ net.difficulty }} DIFFICULTY · {{ cost.floor_count }} FLOORS · {{ "{:,}".format(cost.total_eb) }}eb</span>
+  </div>
+  {% if net.access_points %}<p><strong>Physical Access Points:</strong> {{ net.access_points }}</p>{% endif %}
+  {% if net.meatspace_notes %}<p><strong>Meatspace Notes:</strong> {{ net.meatspace_notes }}</p>{% endif %}
+  <div class="svg-frame" style="display:flex;justify-content:center;">
+    {{ net_svgs[net.id] | safe }}
+  </div>
+  {% set used_ice = net_used_ice[net.id] %}
+  {% if used_ice %}
+  <div class="sub-header"><span class="tri">▶</span> BLACK ICE REFERENCE FOR THIS SUBNET</div>
+  <table class="cpr-table">
+    <thead><tr><th>Program</th><th>Class</th><th>PER/SPD/ATK/DEF</th><th>REZ</th><th>Effect</th></tr></thead>
+    <tbody>
+      {% for ice_name, ice in used_ice.items() %}
+      <tr>
+        <td><strong>{{ ice_name }}</strong></td>
+        <td>{{ ice.class }}</td>
+        <td style="font-family:Consolas,monospace;">{{ ice.per }} / {{ ice.spd }} / {{ ice.atk }} / {{ ice.def }}</td>
+        <td><strong>{{ ice.rez }}</strong></td>
+        <td>{{ ice.effect }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{# ==================== 9. REWARDS, LOOT & IP ==================== #}
+{% if options.include_rewards %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>REWARDS, LOOT, IP &amp; AFTERMATH</h1>
+  <div class="sq-accent"></div>
+</div>
+<div class="derived-bar" style="grid-template-columns:repeat(4,1fr);">
+  <span><strong>TIER:</strong> {{ project.rewards.job_tier }}</span>
+  <span><strong>BASE PAY:</strong> {{ "{:,}".format(project.rewards.base_payout_per_pc) }}eb / PC</span>
+  <span><strong>ADVANCE:</strong> {{ "{:,}".format(project.rewards.advance_eb) }}eb</span>
+  <span><strong>AWARD IP:</strong> {{ project.rewards.recommended_ip_min }}–{{ project.rewards.recommended_ip_max }} IP</span>
+</div>
+{% if project.rewards.bonus_payouts %}<p><strong>Bonuses &amp; Extra Pay:</strong> {{ project.rewards.bonus_payouts }}</p>{% endif %}
+{% if project.rewards.fixer_cut_notes %}<p><strong>Fixer Cut / Terms:</strong> {{ project.rewards.fixer_cut_notes }}</p>{% endif %}
+
+{% if project.rewards.loot_items %}
+<div class="sub-header"><span class="tri">▶</span> SALVAGE, LOOT &amp; INTEL LEDGER</div>
+<table class="cpr-table">
+  <thead><tr><th>Item</th><th>Category</th><th>Price Tier</th><th>Location / Holder</th><th>Notes</th></tr></thead>
+  <tbody>
+    {% for it in project.rewards.loot_items %}
+    <tr><td><strong>{{ it.name }}</strong></td><td>{{ it.category }}</td><td>{{ it.price_category }}</td><td>{{ it.location_or_holder }}</td><td>{{ it.notes }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if project.rewards.ip_warrior_note or project.rewards.ip_socializer_note or project.rewards.ip_explorer_note or project.rewards.ip_roleplayer_note %}
+<div class="sub-header"><span class="tri">▶</span> PLAYSTYLE IMPROVEMENT POINT MILESTONES</div>
+<table class="cpr-table">
+  <thead><tr><th style="width:18%;">Playstyle</th><th>Standout Achievement Benchmark</th></tr></thead>
+  <tbody>
+    {% if project.rewards.ip_warrior_note %}<tr><td><strong>Warrior</strong></td><td>{{ project.rewards.ip_warrior_note }}</td></tr>{% endif %}
+    {% if project.rewards.ip_socializer_note %}<tr><td><strong>Socializer</strong></td><td>{{ project.rewards.ip_socializer_note }}</td></tr>{% endif %}
+    {% if project.rewards.ip_explorer_note %}<tr><td><strong>Explorer</strong></td><td>{{ project.rewards.ip_explorer_note }}</td></tr>{% endif %}
+    {% if project.rewards.ip_roleplayer_note %}<tr><td><strong>Roleplayer</strong></td><td>{{ project.rewards.ip_roleplayer_note }}</td></tr>{% endif %}
+  </tbody>
+</table>
+{% endif %}
+
+<div class="{{ 'two-col' if options.two_column_scenes else '' }}">
+  {% if project.rewards.reputation_events %}<div class="sub-header"><span class="tri">▶</span> REPUTATION EVENTS</div><p>{{ project.rewards.reputation_events }}</p>{% endif %}
+  {% if project.rewards.consequences_success %}<div class="sub-header"><span class="tri">▶</span> ON SUCCESS</div><p>{{ project.rewards.consequences_success }}</p>{% endif %}
+  {% if project.rewards.consequences_failure %}<div class="sub-header"><span class="tri">▶</span> ON FAILURE</div><p>{{ project.rewards.consequences_failure }}</p>{% endif %}
+  {% if project.rewards.sequel_hooks %}<div class="sub-header"><span class="tri">▶</span> THE INFINITE GAME (SEQUEL HOOKS)</div><p>{{ project.rewards.sequel_hooks }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if options.include_gm_reference_appendix %}
+<div class="section-break"></div>
+<div class="chapter-banner">
+  <h1>GM QUICK REFERENCE APPENDIX</h1>
+  <div class="sq-accent"></div>
+</div>
+<div class="sub-header"><span class="tri">▶</span> CORE SKILL DIFFICULTY VALUES (STAT + SKILL + 1d10)</div>
+<table class="cpr-table">
+  <thead><tr><th>Difficulty</th><th>Target DV</th><th>Example</th></tr></thead>
+  <tbody>
+    {% for r in srd.skill_dvs %}<tr><td><strong>{{ r.label }}</strong></td><td><strong>DV {{ r.dv }}</strong></td><td>{{ r.example }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+<div class="sub-header"><span class="tri">▶</span> RANGED WEAPON DV TABLE (METERS / YARDS)</div>
+<table class="cpr-table">
+  <thead><tr><th>Weapon</th><th>0-6</th><th>7-12</th><th>13-25</th><th>26-50</th><th>51-100</th><th>101-200</th><th>201-400</th><th>401-800</th></tr></thead>
+  <tbody>
+    {% for r in srd.range_dvs %}
+    <tr><td><strong>{{ r.weapon }}</strong></td><td>{{ r.r0_6 }}</td><td>{{ r.r7_12 }}</td><td>{{ r.r13_25 }}</td><td>{{ r.r26_50 }}</td><td>{{ r.r51_100 }}</td><td>{{ r.r101_200 }}</td><td>{{ r.r201_400 }}</td><td>{{ r.r401_800 }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% endif %} {# end not player_handouts #}
+
+{# ==================== 10. PLAYER HANDOUTS & SCREAMSHEETS ==================== #}
+{% if options.include_handouts and project.handouts %}
+  {% for hnd in project.handouts %}
+    {% if options.packet_mode != 'player_handouts' or hnd.player_facing %}
+    <div class="handout-page">
+      <div class="chapter-banner" style="margin-bottom:10px;">
+        <h1>PLAYER HANDOUT: {{ hnd.title }}</h1>
+        <div class="sq-accent"></div>
+      </div>
+
+      {% if hnd.handout_type == 'screamsheet' %}
+      <div class="nct-sheet">
+        <div class="nct-statusbar">
+          <span>▮▮▮▮ DATA POOL 5G // {{ hnd.timestamp }}</span>
+          <span>AGENT FEED [LIVE] 🔋 88%</span>
+        </div>
+        <div class="nct-masthead">
+          <div class="nct-logo">{{ hnd.masthead.split(' ')[0] }} <span>{{ hnd.masthead.split(' ')[1:] | join(' ') }}</span></div>
+          <div style="font-family:Consolas,monospace;font-size:8pt;color:#555;">YOUR NEWS, YOUR WAY // 2045</div>
+        </div>
+        <div class="nct-tabs">
+          {% for tab in ['GOSSIP','OPINION','WEATHER','TECH','LIFESTYLE','LOCAL','BUSINESS','WORLD'] %}
+            <div class="nct-tab {{ 'active' if tab == (hnd.active_tab | upper) else '' }}">{{ tab }}</div>
+          {% endfor %}
+        </div>
+        <div class="nct-content">
+          {% for art in hnd.articles %}
+          <div class="nct-article">
+            <h2>{{ art.headline }}</h2>
+            <div class="nct-byline">{{ art.byline }}</div>
+            <p>{{ art.body | replace('\n', '<br>') | safe }}</p>
+            {% for lnk in art.links %}
+              <span class="nct-link">Link: {{ lnk }}</span>
+            {% endfor %}
+          </div>
+          {% endfor %}
+          {% if hnd.sidebar_ad_title %}
+          <div class="nct-ad">
+            <div class="ad-t">{{ hnd.sidebar_ad_title }}</div>
+            <div style="font-size:8.6pt;margin-top:3px;">{{ hnd.sidebar_ad_body }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% elif hnd.handout_type == 'agent_chat' %}
+      <div class="zchat-device">
+        <div class="zchat-header">
+          <span>{{ hnd.chat_channel }}</span>
+          <span>● ENCRYPTED</span>
+        </div>
+        <div class="zchat-body">
+          {% for m in hnd.messages %}
+          <div class="zmsg {{ 'in' if m.is_incoming else 'out' }}">
+            <div class="meta">{{ m.sender }} · {{ m.time }}</div>
+            <div>{{ m.text }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% elif hnd.handout_type in ('corp_memo', 'datapool_post') %}
+      <div class="corp-memo">
+        <div class="corp-stamp">{{ hnd.doc_classification }}</div>
+        <div class="corp-fields">
+          <div><strong>FROM:</strong> {{ hnd.doc_from }}</div>
+          <div><strong>TO:</strong> {{ hnd.doc_to }}</div>
+          <div><strong>DATE:</strong> {{ hnd.doc_date }}</div>
+          <div><strong>SUBJECT:</strong> {{ hnd.doc_subject }}</div>
+        </div>
+        <div class="corp-body">{{ hnd.doc_body }}</div>
+      </div>
+
+      {% elif hnd.handout_type == 'image_prop' %}
+      <div style="text-align:center;">
+        {% if asset_uris.get(hnd.image_url) %}
+          <img class="img-embed" style="max-height:760px;" src="{{ asset_uris[hnd.image_url] }}" alt="{{ hnd.title }}">
+        {% endif %}
+        {% if hnd.caption %}<p style="font-style:italic;color:var(--muted);">{{ hnd.caption }}</p>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if hnd.gm_note and options.packet_mode != 'player_handouts' %}
+      <div class="fail-forward-box" style="margin-top:12px;">
+        <strong>GM Distribution Note:</strong> {{ hnd.gm_note }}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+</body>
+</html>

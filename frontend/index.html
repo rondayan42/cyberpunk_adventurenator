@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBERPUNK RED // ADVENTURENATOR STUDIO</title>
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body>
+  <div id="app" class="studio-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-projects" class="brand-btn" title="Open Project Library & New Adventure Wizard">
+          <span class="brand-mark">RED</span>
+          <span class="brand-name">ADVENTURENATOR</span>
+        </button>
+        <div class="topbar-divider"></div>
+        <select id="project-switcher" class="select-compact" title="Switch Active Adventure or Campaign"></select>
+        <span id="format-badge" class="badge badge-red">ONE-SHOT</span>
+        <span id="runtime-badge" class="badge badge-mono">~4.0 HRS</span>
+      </div>
+
+      <div class="topbar-right">
+        <span id="save-status" class="save-pill saved">● SAVED</span>
+        <button id="btn-save" class="btn btn-ghost btn-sm" title="Save Now (Ctrl+S)">Save</button>
+        <button id="btn-ref-drawer" class="btn btn-cyan btn-sm" title="Corebook GM Screen & Generators">GM Screen</button>
+        <button id="btn-quick-pdf" class="btn btn-primary btn-sm" title="Open PDF Maker & Export">Make PDF</button>
+      </div>
+    </header>
+
+    <!-- MAIN BODY -->
+    <div class="studio-body">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="nav-group">
+          <div class="nav-group-label">01 // CONCEPT</div>
+          <button class="nav-item active" data-view="overview"><span class="nav-ico">◈</span><span>Overview &amp; Brief</span></button>
+          <button class="nav-item" data-view="factions"><span class="nav-ico">◬</span><span>Factions &amp; Clocks</span><span class="nav-count" id="cnt-factions">0</span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">02 // FLOW &amp; SCRIPT</div>
+          <button class="nav-item nav-highlight" data-view="beatchart"><span class="nav-ico">⬡</span><span>Beat Chart Flowchart</span><span class="nav-count" id="cnt-beats">0</span></button>
+          <button class="nav-item" data-view="manuscript"><span class="nav-ico">▤</span><span>Episodes &amp; Script</span><span class="nav-count" id="cnt-episodes">0</span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">03 // WORLD &amp; RULES</div>
+          <button class="nav-item" data-view="locations"><span class="nav-ico">⌖</span><span>Locations &amp; Maps</span><span class="nav-count" id="cnt-locations">0</span></button>
+          <button class="nav-item" data-view="npcs"><span class="nav-ico">◉</span><span>Cast &amp; Statblocks</span><span class="nav-count" id="cnt-npcs">0</span></button>
+          <button class="nav-item" data-view="encounters"><span class="nav-ico">✦</span><span>Combat Encounters</span><span class="nav-count" id="cnt-encounters">0</span></button>
+          <button class="nav-item" data-view="net"><span class="nav-ico">⌘</span><span>NET Architectures</span><span class="nav-count" id="cnt-net">0</span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">04 // PROPS &amp; PAYOUT</div>
+          <button class="nav-item" data-view="handouts"><span class="nav-ico">◫</span><span>Screamsheets &amp; Props</span><span class="nav-count" id="cnt-handouts">0</span></button>
+          <button class="nav-item" data-view="rewards"><span class="nav-ico">¤</span><span>Rewards, Loot &amp; IP</span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">05 // FINALIZE</div>
+          <button class="nav-item nav-pdf" data-view="pdf"><span class="nav-ico">⎙</span><span>PDF Maker &amp; Audit</span></button>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="btn-open-library" class="btn btn-ghost btn-block btn-sm">≡ Project Library / New</button>
+        </div>
+      </aside>
+
+      <!-- ACTIVE WORKSPACE -->
+      <main id="workspace" class="workspace"></main>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER COREBOOK GM REFERENCE DRAWER -->
+  <aside id="ref-drawer" class="ref-drawer hidden">
+    <div class="ref-drawer-head">
+      <div>
+        <div class="kicker">CYBERPUNK RED COREBOOK v1.22</div>
+        <h3>GM QUICK REFERENCE &amp; GENERATORS</h3>
+      </div>
+      <button id="btn-close-ref" class="btn btn-ghost btn-sm">✕</button>
+    </div>
+    <div id="ref-drawer-tabs" class="ref-tabs"></div>
+    <div id="ref-drawer-body" class="ref-body"></div>
+  </aside>
+
+  <!-- MODAL HOST -->
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+
+  <!-- TOAST HOST -->
+  <div id="toast-root" class="toast-root"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
