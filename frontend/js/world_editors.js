@@ -728,7 +728,7 @@ export function renderNetView(container) {
                 </div>
                 ${net.floors.map((fl, i) => `
                   <div style="background:var(--bg-card);border:1px solid var(--border);border-left:3px solid ${fl.node_type === "Black ICE" ? "var(--red)" : fl.node_type === "Control Node" ? "var(--amber)" : fl.node_type === "File" ? "var(--green)" : "var(--cyan)"};padding:8px;margin-bottom:6px;border-radius:3px;">
-                    <div style="display:grid;grid-template-columns:54px 96px 115px 68px auto;gap:5px;margin-bottom:5px;">
+                    <div class="net-floor-row" style="display:grid;grid-template-columns:54px 96px 115px 68px auto;gap:5px;margin-bottom:5px;">
                       <input type="number" min="1" data-fl="${i}" data-flk="floor_number" value="${fl.floor_number}" title="Floor #" />
                       <select data-fl="${i}" data-flk="branch">
                         ${["Main", "Branch A", "Branch B"].map((b) => `<option ${fl.branch === b ? "selected" : ""}>${b}</option>`).join("")}
@@ -788,12 +788,9 @@ export function renderNetView(container) {
         costEl.innerHTML = `Market Cost: <strong>${cost.total_eb.toLocaleString()}eb</strong> · ${cost.portable ? "Portable Backpack" : "Fixed Rack"} · Control Nodes ${cost.control_nodes_used}/${cost.max_control_nodes}`;
       }
       await store.saveNow(false);
-      const res = await fetch(`/api/projects/${encodeURIComponent(p.id)}/net/${encodeURIComponent(net.id)}.svg?theme=noir_dark&t=${Date.now()}`);
-      if (res.ok) {
-        const svg = await res.text();
-        const host = container.querySelector("#net-svg-preview");
-        if (host) host.innerHTML = svg;
-      }
+      const svg = await api.getNetSvg(p.id, net, "noir_dark");
+      const host = container.querySelector("#net-svg-preview");
+      if (host) host.innerHTML = svg;
     } catch (_) {}
   }
 

@@ -1,6 +1,7 @@
 // Interactive Cyberpunk RED Beat Chart Flowchart Editor
 // Full pan/zoom/drag/connect/branch/auto-layout canvas + Live Corebook Validator + Inspector
 
+import { api } from "./api.js";
 import { escHtml, store, toast, uid } from "./state.js";
 
 const NODE_W = 236;
@@ -26,6 +27,9 @@ const viewState = {
   panY: 36,
   zoom: 0.92,
   snap: true,
+  linkMode: false,
+  linkSourceId: null,
+  mobileInspectorOpen: false,
 };
 
 function computeBezier(src, tgt) {
@@ -192,10 +196,12 @@ export function renderBeatChartView(container) {
       </div>
 
       <div class="btn-row">
-        <button class="btn btn-ghost btn-sm" id="bc-auto-lr" title="Auto-Arrange Left-to-Right">⇄ Auto LR</button>
-        <button class="btn btn-ghost btn-sm" id="bc-auto-tb" title="Auto-Arrange Top-to-Bottom">⇅ Auto TB</button>
+        <button class="btn ${viewState.linkMode ? "btn-cyan" : "btn-ghost"} btn-sm" id="bc-link-mode" title="Tap-to-Connect Beats (great on phones & trackpads)">🔗 ${viewState.linkMode ? "Linking..." : "Link"}</button>
+        <button class="btn btn-ghost btn-sm" id="bc-auto-lr" title="Auto-Arrange Left-to-Right">⇄ LR</button>
+        <button class="btn btn-ghost btn-sm" id="bc-auto-tb" title="Auto-Arrange Top-to-Bottom">⇅ TB</button>
         <button class="btn btn-ghost btn-sm" id="bc-fit" title="Fit Entire Flowchart in View">⊡ Fit</button>
         <button class="btn btn-cyan btn-sm" id="bc-dl-svg" title="Download Crisp Vector SVG">⬇ SVG</button>
+        <button class="btn btn-amber btn-sm mobile-only" id="bc-toggle-inspector">✎ Inspect</button>
       </div>
     </div>
 
@@ -238,7 +244,7 @@ export function renderBeatChartView(container) {
       </div>
 
       <!-- RIGHT INSPECTOR -->
-      <aside class="bc-inspector" id="bc-inspector"></aside>
+      <aside class="bc-inspector ${viewState.mobileInspectorOpen ? "mobile-open" : ""}" id="bc-inspector"></aside>
     </div>
   `;
 
@@ -320,7 +326,7 @@ export function renderBeatChartView(container) {
     chart.nodes.forEach((node, idx) => {
       const meta = srd.beat_types[node.type] || { label: node.type, color: "#E61E2A" };
       const el = document.createElement("div");
-      el.className = `bc-node ${store.selectedBeatId === node.id ? "selected" : ""}`;
+      el.className = `bc-node ${store.selectedBeatId === node.id ? "selected" : ""} ${viewState.linkSourceId === node.id ? "link-armed" : ""}`;
       el.dataset.nodeId = node.id;
       el.style.left = `${node.x}px`;
       el.style.top = `${node.y}px`;
@@ -350,10 +356,42 @@ export function renderBeatChartView(container) {
         </div>
       `;
 
-      // Select & Drag node
+      // Helper for Tap-to-Connect (Link Mode)
+      const handleNodeSelectOrLink = () => {
+        if (viewState.linkMode) {
+          if (!viewState.linkSourceId) {
+            viewState.linkSourceId = node.id;
+            drawNodes();
+            toast(`Tap target beat to connect from "${node.title}"`, "info");
+            return true;
+          }
+          if (viewState.linkSourceId !== node.id) {
+            const exists = chart.edges.some((e) => e.source === viewState.linkSourceId && e.target === node.id);
+            if (!exists) {
+              const ne = { id: uid("edge"), source: viewState.linkSourceId, target: node.id, label: "", style: "main" };
+              chart.edges.push(ne);
+              store.selectedEdgeId = ne.id;
+              store.selectedBeatId = null;
+              viewState.linkSourceId = null;
+              viewState.linkMode = false;
+              viewState.mobileInspectorOpen = true;
+              store.markDirty(true);
+              toast("Connected beats!", "ok");
+              return true;
+            }
+          }
+          viewState.linkSourceId = null;
+          drawNodes();
+          return true;
+        }
+        return false;
+      };
+
+      // Select & Drag node (Mouse)
       el.addEventListener("mousedown", (ev) => {
         if (ev.target.closest(".bc-port-out")) return;
         ev.stopPropagation();
+        if (handleNodeSelectOrLink()) return;
         store.selectedBeatId = node.id;
         store.selectedEdgeId = null;
         nodesLayer.querySelectorAll(".bc-node").forEach((n) => n.classList.toggle("selected", n.dataset.nodeId === node.id));
@@ -363,6 +401,35 @@ export function renderBeatChartView(container) {
         const pt = toCanvasCoords(ev.clientX, ev.clientY);
         dragNode = node;
         dragOffset = { x: pt.x - node.x, y: pt.y - node.y };
+      });
+
+      // Touch drag & tap on node (Phone / Tablet)
+      let touchMoved = false;
+      el.addEventListener("touchstart", (ev) => {
+        if (ev.touches.length !== 1) return;
+        ev.stopPropagation();
+        touchMoved = false;
+        const t = ev.touches[0];
+        if (viewState.linkMode) {
+          handleNodeSelectOrLink();
+          return;
+        }
+        store.selectedBeatId = node.id;
+        store.selectedEdgeId = null;
+        nodesLayer.querySelectorAll(".bc-node").forEach((n) => n.classList.toggle("selected", n.dataset.nodeId === node.id));
+        drawEdges();
+        drawInspector();
+        const pt = toCanvasCoords(t.clientX, t.clientY);
+        dragNode = node;
+        dragOffset = { x: pt.x - node.x, y: pt.y - node.y };
+      }, { passive: true });
+
+      el.addEventListener("touchmove", () => { touchMoved = true; }, { passive: true });
+      el.addEventListener("touchend", () => {
+        if (!touchMoved && !viewState.linkMode && window.innerWidth <= 860) {
+          viewState.mobileInspectorOpen = true;
+          inspector.classList.add("mobile-open");
+        }
       });
 
       // Double-click jumps to full Manuscript scene editor (or opens linked Episode!)
@@ -405,7 +472,10 @@ export function renderBeatChartView(container) {
       const srcN = chart.nodes.find((n) => n.id === selEdge.source);
       const tgtN = chart.nodes.find((n) => n.id === selEdge.target);
       inspector.innerHTML = `
-        <div class="kicker">CONNECTION INSPECTOR</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="kicker">CONNECTION INSPECTOR</div>
+          <button class="btn btn-ghost btn-sm mobile-only" id="ins-mob-close">✕</button>
+        </div>
         <h3 style="margin:4px 0 12px 0;font-size:15px;">Beat Transition Arrow</h3>
         <div class="panel" style="padding:10px;background:var(--bg-card);font-size:12px;">
           <div><strong>From:</strong> ${escHtml(srcN?.title || "?")}</div>
@@ -450,12 +520,19 @@ export function renderBeatChartView(container) {
         store.selectedEdgeId = null;
         store.markDirty(true);
       });
+      inspector.querySelector("#ins-mob-close")?.addEventListener("click", () => {
+        viewState.mobileInspectorOpen = false;
+        inspector.classList.remove("mobile-open");
+      });
       return;
     }
 
     if (!selNode) {
       inspector.innerHTML = `
-        <div class="kicker">BEAT CHART GUIDE (COREBOOK p. 395)</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="kicker">BEAT CHART GUIDE (COREBOOK p. 395)</div>
+          <button class="btn btn-ghost btn-sm mobile-only" id="ins-mob-close">✕</button>
+        </div>
         <h3 style="margin:4px 0 10px 0;font-size:15px;">Click Any Beat or Arrow</h3>
         <p style="color:var(--ink-soft);font-size:12.5px;">
           Select a Beat card to edit its subtype, Read-Aloud box, GM notes, and linked assets—or double-click a beat to open the full Scene Script!
@@ -496,6 +573,10 @@ export function renderBeatChartView(container) {
         store.markDirty(true);
         toast(`Applied template: ${tpl.name}`, "ok");
       });
+      inspector.querySelector("#ins-mob-close")?.addEventListener("click", () => {
+        viewState.mobileInspectorOpen = false;
+        inspector.classList.remove("mobile-open");
+      });
       return;
     }
 
@@ -508,6 +589,7 @@ export function renderBeatChartView(container) {
         <div class="btn-row">
           ${!isCampaign ? `<button class="btn btn-cyan btn-sm" id="ins-open-ms" title="Open Full Scene Manuscript Editor">Full Script ↗</button>` : ""}
           <button class="btn btn-danger btn-sm" id="ins-del">Delete</button>
+          <button class="btn btn-ghost btn-sm mobile-only" id="ins-mob-close">✕</button>
         </div>
       </div>
 
@@ -595,6 +677,10 @@ export function renderBeatChartView(container) {
       chart.edges.push({ id: uid("edge"), source: selNode.id, target: nb.id, label: "", style: "main" });
       store.selectedBeatId = nb.id;
       store.markDirty(true);
+    });
+    inspector.querySelector("#ins-mob-close")?.addEventListener("click", () => {
+      viewState.mobileInspectorOpen = false;
+      inspector.classList.remove("mobile-open");
     });
   }
 
@@ -689,6 +775,68 @@ export function renderBeatChartView(container) {
     window.removeEventListener("mouseup", onMouseUp);
   };
 
+  // Touch Pan & Two-Finger Pinch-to-Zoom on Canvas (Phone / Tablet)
+  let pinchStartDist = 0;
+  let pinchStartZoom = viewState.zoom;
+
+  wrap.addEventListener("touchstart", (ev) => {
+    if (ev.touches.length === 2) {
+      dragNode = null;
+      isPanning = false;
+      const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+      const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+      pinchStartDist = Math.hypot(dx, dy);
+      pinchStartZoom = viewState.zoom;
+      return;
+    }
+    if (ev.touches.length === 1 && !ev.target.closest(".bc-node") && !ev.target.closest(".bc-validator-bar") && !ev.target.closest(".bc-zoom-bar")) {
+      const t = ev.touches[0];
+      isPanning = true;
+      panStart = { x: t.clientX, y: t.clientY, origX: viewState.panX, origY: viewState.panY };
+    }
+  }, { passive: true });
+
+  wrap.addEventListener("touchmove", (ev) => {
+    if (ev.touches.length === 2 && pinchStartDist > 0) {
+      ev.preventDefault();
+      const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+      const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+      const ratio = Math.hypot(dx, dy) / pinchStartDist;
+      viewState.zoom = Math.max(0.32, Math.min(1.85, pinchStartZoom * ratio));
+      applyTransform();
+      return;
+    }
+    if (ev.touches.length === 1) {
+      const t = ev.touches[0];
+      if (dragNode) {
+        ev.preventDefault();
+        const pt = toCanvasCoords(t.clientX, t.clientY);
+        let nx = pt.x - dragOffset.x;
+        let ny = pt.y - dragOffset.y;
+        if (viewState.snap) {
+          nx = Math.round(nx / 20) * 20;
+          ny = Math.round(ny / 20) * 20;
+        }
+        dragNode.x = Math.max(20, nx);
+        dragNode.y = Math.max(20, ny);
+        const card = nodesLayer.querySelector(`[data-node-id="${dragNode.id}"]`);
+        if (card) { card.style.left = `${dragNode.x}px`; card.style.top = `${dragNode.y}px`; }
+        drawEdges();
+      } else if (isPanning) {
+        ev.preventDefault();
+        viewState.panX = panStart.origX + (t.clientX - panStart.x);
+        viewState.panY = panStart.origY + (t.clientY - panStart.y);
+        applyTransform();
+      }
+    }
+  }, { passive: false });
+
+  wrap.addEventListener("touchend", () => {
+    if (dragNode) { dragNode = null; store.markDirty(); }
+    isPanning = false;
+    pinchStartDist = 0;
+  });
+
   // Mouse wheel zoom
   wrap.addEventListener("wheel", (ev) => {
     ev.preventDefault();
@@ -756,10 +904,21 @@ export function renderBeatChartView(container) {
   container.querySelector("#bc-z-out")?.addEventListener("click", () => { viewState.zoom = Math.max(0.32, viewState.zoom - 0.12); applyTransform(); });
   container.querySelector("#bc-snap-toggle")?.addEventListener("click", () => { viewState.snap = !viewState.snap; renderBeatChartView(container); });
 
+  container.querySelector("#bc-link-mode")?.addEventListener("click", () => {
+    viewState.linkMode = !viewState.linkMode;
+    viewState.linkSourceId = null;
+    if (viewState.linkMode) toast("Link Mode ON: Tap Source Beat, then tap Target Beat!", "info");
+    renderBeatChartView(container);
+  });
+
+  container.querySelector("#bc-toggle-inspector")?.addEventListener("click", () => {
+    viewState.mobileInspectorOpen = !viewState.mobileInspectorOpen;
+    inspector.classList.toggle("mobile-open", viewState.mobileInspectorOpen);
+  });
+
   container.querySelector("#bc-dl-svg")?.addEventListener("click", async () => {
     await store.saveNow(false);
-    const url = `/api/projects/${encodeURIComponent(p.id)}/beat-chart.svg?episode_id=${encodeURIComponent(store.activeEpisodeId)}&theme=official_red`;
-    window.open(url, "_blank");
+    await api.downloadBeatChartSvg(p, store.activeEpisodeId, "official_red");
   });
 
   // Fit smoothly on initial load if chart is wide

@@ -1,4 +1,5 @@
 // Automatic Cyberpunk RED PDF Adventure Maker + Pre-Flight Readiness Audit
+// Supports BOTH PC Python Playwright Headless PDF AND Serverless Phone/Browser Print-to-PDF!
 
 import { api } from "./api.js";
 import { escHtml, store, toast } from "./state.js";
@@ -7,25 +8,42 @@ export async function renderPdfStudioView(container) {
   const p = store.project;
   if (!p) return;
   const opts = p.pdf_options;
+  const offline = api.isOffline();
 
   container.innerHTML = `
     <div class="view-header">
       <div>
         <div class="kicker">11 // FINALIZE, AUDIT &amp; AUTOMATIC PDF BOOK MAKER</div>
         <h1>PDF Maker &amp; Readiness Audit</h1>
-        <div class="view-sub">Audit your adventure against Cyberpunk RED design checklists, preview the live typeset book, and generate a crisp publication-grade PDF.</div>
+        <div class="view-sub">
+          ${offline
+            ? "Offline / Mobile Mode: Preview the typeset book and tap Print / Save as PDF (uses iOS Safari / Android Chrome native vector PDF) or download a standalone HTML book."
+            : "PC Server Mode: Audit your adventure, preview live, and compile a publication-grade PDF automatically via Playwright Chromium (saved to exports/)."}
+        </div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-ghost btn-sm" id="pdf-export-md">⬇ Export Markdown</button>
+        <button class="btn btn-ghost btn-sm" id="pdf-export-md">⬇ Markdown</button>
         <button class="btn btn-ghost btn-sm" id="pdf-export-json">⬇ Backup JSON</button>
-        <button class="btn btn-cyan btn-sm" id="pdf-refresh-preview">↻ Refresh Preview</button>
-        <button class="btn btn-primary" id="pdf-generate-btn">⎙ Generate &amp; Download PDF</button>
+        <button class="btn btn-ghost btn-sm" id="pdf-export-html">⬇ HTML Book</button>
+        <button class="btn btn-cyan btn-sm" id="pdf-refresh-preview">↻ Preview</button>
+        <button class="btn btn-primary" id="pdf-generate-btn">${offline ? "⎙ Print / Save as PDF" : "⎙ Generate & Download PDF"}</button>
       </div>
     </div>
 
     <div class="pdf-layout">
       <!-- LEFT: AUDIT + EXPORT SETTINGS -->
       <div class="pdf-controls">
+        ${offline ? `
+        <div class="panel panel-cyan" style="padding:10px 12px;font-size:12px;">
+          <strong style="color:var(--cyan);">📱 PHONE / SERVERLESS PDF TIP</strong>
+          <div style="color:var(--ink-soft);margin-top:4px;">
+            Tap <strong>Print / Save as PDF</strong>:<br>
+            • <strong>Android:</strong> Select <em>Save as PDF</em> as printer.<br>
+            • <strong>iPhone/iPad:</strong> Pinch out on the print preview → tap Share → <em>Save to Files</em>.<br>
+            • Want to sync back to your PC? Tap <strong>⬇ Backup JSON</strong> and import it on desktop!
+          </div>
+        </div>` : ""}
+
         <div class="panel panel-accent" id="pdf-audit-box">
           <div class="panel-title"><span>Adventure Readiness Audit</span></div>
           <div style="color:var(--muted);font-size:12px;">Running pre-flight audit...</div>
@@ -98,7 +116,7 @@ export async function renderPdfStudioView(container) {
       <!-- RIGHT: LIVE TYPESET PREVIEW -->
       <div class="pdf-preview-wrap">
         <div style="background:var(--bg-elev);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;">
-          <span>LIVE TYPESET BOOK PREVIEW (EXACT HTML SENT TO CHROMIUM PDF ENGINE)</span>
+          <span>LIVE TYPESET BOOK PREVIEW</span>
           <span id="pdf-status-lbl" style="color:var(--cyan);">Loading preview...</span>
         </div>
         <iframe id="pdf-preview-frame" class="pdf-preview-iframe"></iframe>
@@ -113,11 +131,10 @@ export async function renderPdfStudioView(container) {
       await store.saveNow(false);
       if (status) status.textContent = "Rendering preview...";
       const [audit, html] = await Promise.all([
-        api.auditProject(p.id),
-        api.previewHtml(p.id, p.pdf_options),
+        api.auditProject(p.id, p),
+        api.previewHtml(p, p.pdf_options),
       ]);
 
-      // Render audit box
       const auditBox = container.querySelector("#pdf-audit-box");
       if (auditBox) {
         auditBox.innerHTML = `
@@ -168,31 +185,42 @@ export async function renderPdfStudioView(container) {
 
   container.querySelector("#pdf-generate-btn")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
+    const origTxt = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "◌ Compiling Cyberpunk RED PDF...";
+    btn.textContent = offline ? "◌ Opening Print Dialog..." : "◌ Compiling Cyberpunk RED PDF...";
     try {
       await store.saveNow(false);
-      const { blob, filename } = await api.exportPdf(p.id, p.pdf_options);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      toast(`PDF generated & saved to exports/${filename}!`, "ok");
+      const res = await api.exportPdf(p, p.pdf_options);
+      if (res.printed) {
+        toast("Opened print dialog — choose 'Save as PDF' for crisp vector output!", "ok");
+      } else {
+        const url = URL.createObjectURL(res.blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = res.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        toast(`PDF generated & saved to exports/${res.filename}!`, "ok");
+      }
     } catch (err) {
       toast(`PDF generation failed: ${err.message}`, "err");
     } finally {
       btn.disabled = false;
-      btn.textContent = "⎙ Generate & Download PDF";
+      btn.textContent = origTxt;
     }
+  });
+
+  container.querySelector("#pdf-export-html")?.addEventListener("click", async () => {
+    await store.saveNow(false);
+    await api.downloadHtmlBook(p, p.pdf_options);
+    toast("Downloaded self-contained HTML adventure book!", "ok");
   });
 
   container.querySelector("#pdf-export-md")?.addEventListener("click", async () => {
     await store.saveNow(false);
-    window.open(`/api/projects/${encodeURIComponent(p.id)}/export-markdown`, "_blank");
+    api.exportMarkdown(p);
   });
 
   container.querySelector("#pdf-export-json")?.addEventListener("click", () => {

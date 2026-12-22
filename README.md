@@ -8,16 +8,34 @@ Designed for **every kind of Cyberpunk RED adventure**—Screamsheet One-Shots, 
 
 ## Quick Start
 
-1. **Launch the Studio** (either option):
-   - Double-click **`start_studio.bat`**, OR
-   - Run in terminal:
-     ```powershell
-     python run.py
-     ```
-2. Your browser will open automatically to **`http://127.0.0.1:8045`**.
-3. Two complete sample projects are pre-loaded so you can explore right away:
-   - **REDLINE EXTRACTION** — Full 4-hour Night City Screamsheet One-Shot (branching 8-beat chart, 6 NPCs, 2 balanced encounters, branching 6-floor NET Architecture with Imp Demon, NCT Screamsheet, ZChat log, Leaked Corp Memo).
-   - **ASHES OF THE GLEN** — 3-Episode District Sandbox / Mini-Campaign demonstrating the **Master Campaign Arc Beat Chart** linked to multiple Episode Beat Charts and persistent Faction Clocks.
+### 1. PC Mode (Primary — Local Python Server + Automatic Playwright PDF)
+1. Double-click **`start_studio.bat`**, OR run in terminal:
+   ```powershell
+   python run.py
+   ```
+2. Opens automatically at **`http://127.0.0.1:8045`** (shows green **`PC SERVER`** badge).
+3. Saves projects directly to `data/projects/` and compiles PDFs automatically via Playwright Headless Chromium into `exports/`.
+
+### 2. Phone / Serverless Offline Mode (No Server Needed — iPhone, Android & Tablet)
+The exact same `frontend/` folder automatically runs **100% serverless** (shows cyan **`OFFLINE PWA`** badge) using browser **IndexedDB**, a client-side Cyberpunk RED engine, touch-friendly Beat Chart controls (finger drag, pinch-to-zoom, tap-to-connect **`🔗 Link`**), and native browser **Print / Save as PDF**.
+
+**How to put it on your phone for free (zero server to maintain):**
+1. Push this repository to GitHub (the included `.github/workflows/deploy-pages.yml` workflow automatically publishes `frontend/` to GitHub Pages).
+2. In your GitHub repo: **Settings → Pages → Source: GitHub Actions**.
+3. Open your GitHub Pages URL once on your phone:
+   - **iPhone (Safari):** Tap **Share → Add to Home Screen**.
+   - **Android (Chrome):** Tap **Menu (⋮) → Install app / Add to Home screen**.
+4. After opening once, the Service Worker caches the entire studio so it works **even completely offline**!
+
+**Syncing Adventures Between Phone & PC:**
+- Tap **PDF Maker & Audit → ⬇ Backup JSON** to save a `.json` adventure file (e.g., to iCloud Drive / Google Drive / OneDrive).
+- On the other device, open **Project Library → ⬆ Import Adventure JSON**!
+
+*(Tip: If you edit `backend/srd_data.py` or `backend/seed_samples.py`, run `python backend/export_static_data.py` to refresh the static PWA JSON bundles.)*
+
+Two complete sample projects are pre-loaded in both PC and Phone modes so you can explore right away:
+- **REDLINE EXTRACTION** — Full 4-hour Night City Screamsheet One-Shot (branching 8-beat chart, 6 NPCs, 2 balanced encounters, branching 6-floor NET Architecture with Imp Demon, NCT Screamsheet, ZChat log, Leaked Corp Memo).
+- **ASHES OF THE GLEN** — 3-Episode District Sandbox / Mini-Campaign demonstrating the **Master Campaign Arc Beat Chart** linked to multiple Episode Beat Charts and persistent Faction Clocks.
 
 ---
 

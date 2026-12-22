@@ -874,3 +874,98 @@ textarea.read-aloud-input {
   margin: 8px 0;
 }
 .meter-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--amber), var(--green)); transition: width 0.25s; }
+
+/* ============================================================================
+   MOBILE & TABLET RESPONSIVE SUPPORT (SERVERLESS PHONE PWA + TOUCH)
+   ============================================================================ */
+.mobile-only { display: none; }
+.sidebar-backdrop {
+  position: fixed;
+  inset: 52px 0 0 0;
+  background: rgba(5, 6, 10, 0.72);
+  backdrop-filter: blur(2px);
+  z-index: 35;
+}
+.sidebar-backdrop.hidden { display: none; }
+
+.bc-canvas-wrap { touch-action: none; }
+.bc-node.link-armed {
+  box-shadow: 0 0 0 3px var(--cyan), 0 0 24px rgba(6, 182, 212, 0.85) !important;
+}
+
+@media (max-width: 1080px) {
+  .hide-md { display: none !important; }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pdf-layout { grid-template-columns: 1fr; height: auto; }
+  .pdf-preview-wrap { min-height: 520px; }
+}
+
+@media (max-width: 860px) {
+  .mobile-only { display: inline-flex; }
+  .hide-sm { display: none !important; }
+  .brand-name { display: none; }
+
+  .topbar { padding: 0 8px; gap: 5px; }
+  .topbar-left, .topbar-right { gap: 5px; }
+  .select-compact { max-width: 128px; font-size: 11.5px; padding: 5px 5px; }
+  .save-pill { font-size: 9.5px; white-space: nowrap; }
+
+  .sidebar {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    bottom: 0;
+    width: 256px;
+    z-index: 40;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.8);
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .workspace { padding: 14px 10px 28px 10px; overflow-x: hidden; }
+  .panel { padding: 12px; min-width: 0; overflow-x: hidden; }
+  .panel-title { flex-wrap: wrap; }
+  .net-floor-row { grid-template-columns: 52px 1fr 1fr !important; }
+  .view-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .view-header h1 { font-size: 18px; }
+
+  .split-layout { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .stat-row-10 { grid-template-columns: repeat(5, 1fr); }
+  .nct-preview .nct-cols { column-count: 1; }
+  .nct-preview .nct-tabs { grid-template-columns: repeat(4, 1fr); }
+
+  /* Responsive Beat Chart on Phone: Full-screen canvas + Slide-over Inspector */
+  .bc-toolbar { padding: 6px 8px; gap: 6px; }
+  .bc-toolbar .btn-row { gap: 4px; }
+  .bc-inspector {
+    position: fixed;
+    top: 52px;
+    right: 0;
+    bottom: 0;
+    width: 92vw;
+    max-width: 390px;
+    z-index: 45;
+    transform: translateX(105%);
+    transition: transform 0.2s ease;
+    box-shadow: -10px 0 36px rgba(0, 0, 0, 0.85);
+  }
+  .bc-inspector.mobile-open { transform: translateX(0); }
+
+  .bc-validator-bar {
+    left: 8px;
+    right: 8px;
+    bottom: 52px;
+    max-width: none;
+    padding: 6px 8px;
+    font-size: 10.5px;
+  }
+  .bc-zoom-bar { right: 8px; bottom: 8px; }
+
+  .data-table { display: block; overflow-x: auto; white-space: nowrap; }
+  .modal-box { max-height: 92vh; }
+  .ref-drawer { width: 100vw; max-width: 100vw; }
+}
+

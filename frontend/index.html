@@ -2,37 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090A0F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RED Studio" />
   <title>CYBERPUNK RED // ADVENTURENATOR STUDIO</title>
-  <link rel="stylesheet" href="/css/studio.css" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/studio.css" />
 </head>
 <body>
   <div id="app" class="studio-shell">
     <!-- TOP BAR -->
     <header class="topbar">
       <div class="topbar-left">
+        <button id="btn-mobile-menu" class="btn btn-ghost btn-sm mobile-only" aria-label="Toggle Menu">☰</button>
         <button id="btn-projects" class="brand-btn" title="Open Project Library & New Adventure Wizard">
           <span class="brand-mark">RED</span>
           <span class="brand-name">ADVENTURENATOR</span>
         </button>
-        <div class="topbar-divider"></div>
+        <div class="topbar-divider hide-sm"></div>
         <select id="project-switcher" class="select-compact" title="Switch Active Adventure or Campaign"></select>
-        <span id="format-badge" class="badge badge-red">ONE-SHOT</span>
-        <span id="runtime-badge" class="badge badge-mono">~4.0 HRS</span>
+        <span id="format-badge" class="badge badge-red hide-md">ONE-SHOT</span>
+        <span id="runtime-badge" class="badge badge-mono hide-md">~4.0 HRS</span>
       </div>
 
       <div class="topbar-right">
+        <span id="mode-badge" class="badge badge-green hide-sm" title="Running Mode">PC SERVER</span>
         <span id="save-status" class="save-pill saved">● SAVED</span>
-        <button id="btn-save" class="btn btn-ghost btn-sm" title="Save Now (Ctrl+S)">Save</button>
+        <button id="btn-save" class="btn btn-ghost btn-sm hide-sm" title="Save Now (Ctrl+S)">Save</button>
         <button id="btn-ref-drawer" class="btn btn-cyan btn-sm" title="Corebook GM Screen & Generators">GM Screen</button>
-        <button id="btn-quick-pdf" class="btn btn-primary btn-sm" title="Open PDF Maker & Export">Make PDF</button>
+        <button id="btn-quick-pdf" class="btn btn-primary btn-sm" title="Open PDF Maker & Export">PDF</button>
       </div>
     </header>
 
     <!-- MAIN BODY -->
     <div class="studio-body">
+      <!-- MOBILE BACKDROP -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
       <!-- LEFT SIDEBAR -->
-      <aside class="sidebar">
+      <aside id="sidebar" class="sidebar">
         <div class="nav-group">
           <div class="nav-group-label">01 // CONCEPT</div>
           <button class="nav-item active" data-view="overview"><span class="nav-ico">◈</span><span>Overview &amp; Brief</span></button>
@@ -93,6 +105,6 @@
   <!-- TOAST HOST -->
   <div id="toast-root" class="toast-root"></div>
 
-  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>

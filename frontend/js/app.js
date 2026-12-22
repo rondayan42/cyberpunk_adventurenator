@@ -219,26 +219,43 @@ function openProjectLibraryModal() {
 async function boot() {
   initReferenceDrawer();
 
+  // Mobile sidebar drawer controls
+  const sidebar = document.getElementById("sidebar");
+  const backdrop = document.getElementById("sidebar-backdrop");
+  const closeMobileMenu = () => {
+    sidebar?.classList.remove("open");
+    backdrop?.classList.add("hidden");
+  };
+  document.getElementById("btn-mobile-menu")?.addEventListener("click", () => {
+    const opening = !sidebar?.classList.contains("open");
+    sidebar?.classList.toggle("open", opening);
+    backdrop?.classList.toggle("hidden", !opening);
+  });
+  backdrop?.addEventListener("click", closeMobileMenu);
+
   // Navigation buttons
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       store.activeView = btn.dataset.view;
+      closeMobileMenu();
       renderActiveView();
     });
   });
 
   window.addEventListener("studio:navigate", (e) => {
     store.activeView = e.detail;
+    closeMobileMenu();
     renderActiveView();
   });
 
   document.getElementById("btn-save")?.addEventListener("click", () => store.saveNow(true));
   document.getElementById("btn-quick-pdf")?.addEventListener("click", () => {
     store.activeView = "pdf";
+    closeMobileMenu();
     renderActiveView();
   });
-  document.getElementById("btn-projects")?.addEventListener("click", openProjectLibraryModal);
-  document.getElementById("btn-open-library")?.addEventListener("click", openProjectLibraryModal);
+  document.getElementById("btn-projects")?.addEventListener("click", () => { closeMobileMenu(); openProjectLibraryModal(); });
+  document.getElementById("btn-open-library")?.addEventListener("click", () => { closeMobileMenu(); openProjectLibraryModal(); });
 
   document.getElementById("project-switcher")?.addEventListener("change", async (e) => {
     if (store.dirty) await store.saveNow(false);
@@ -261,8 +278,27 @@ async function boot() {
     }
   });
 
-  // Load SRD & Projects
+  // Register Offline PWA Service Worker (safely bypasses /api/* when running on PC Python server)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  // Detect Mode: PC Python Server (primary for PC) vs Serverless Offline PWA (Phone / GitHub Pages)
   try {
+    const mode = await api.detectMode();
+    const badge = document.getElementById("mode-badge");
+    if (badge) {
+      if (mode === "offline") {
+        badge.className = "badge badge-cyan hide-sm";
+        badge.textContent = "OFFLINE PWA";
+        badge.title = "Serverless Device Storage (IndexedDB) + Browser Print-to-PDF";
+      } else {
+        badge.className = "badge badge-green hide-sm";
+        badge.textContent = "PC SERVER";
+        badge.title = "Local Python FastAPI Server + Playwright Headless Chromium PDF";
+      }
+    }
+
     const [srd, listRes] = await Promise.all([api.getReference(), api.listProjects()]);
     store.srd = srd;
     store.projectsList = listRes.projects || [];

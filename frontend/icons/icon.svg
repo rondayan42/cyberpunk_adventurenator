@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="76" fill="#090A0F"/>
+  <polygon points="44,44 434,44 468,78 468,468 78,468 44,434" fill="#131622" stroke="#E61E2A" stroke-width="16"/>
+  <polygon points="88,136 392,136 424,224 88,224" fill="#E61E2A"/>
+  <text x="242" y="202" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-style="italic" font-size="78" letter-spacing="4">RED</text>
+  <g stroke="#06B6D4" stroke-width="10" fill="none">
+    <line x1="114" y1="286" x2="210" y2="286"/>
+    <line x1="254" y1="286" x2="350" y2="286"/>
+    <line x1="210" y1="286" x2="254" y2="352"/>
+    <line x1="254" y1="352" x2="394" y2="352"/>
+  </g>
+  <rect x="88" y="260" width="52" height="52" rx="6" fill="#F59E0B"/>
+  <rect x="208" y="260" width="52" height="52" rx="6" fill="#06B6D4"/>
+  <rect x="348" y="260" width="52" height="52" rx="6" fill="#E61E2A"/>
+  <rect x="228" y="326" width="52" height="52" rx="6" fill="#A855F7"/>
+  <rect x="368" y="326" width="52" height="52" rx="6" fill="#10B981"/>
+</svg>
