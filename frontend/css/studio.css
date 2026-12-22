@@ -887,10 +887,273 @@ textarea.read-aloud-input {
 .nav-item.nav-live.active .nav-count { background: var(--green); color: #090A0F; }
 
 /* ============================================================================
+   CINEMATIC CYBERPUNK RED HERO BANNERS, PORTRAITS, EKG & ART GALLERIES
+   ============================================================================ */
+.hero-banner {
+  position: relative;
+  border: 1px solid rgba(230, 30, 42, 0.55);
+  border-left: 4px solid var(--red);
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  background-color: #0B0D14;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+.hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(96deg, rgba(9, 10, 15, 0.94) 0%, rgba(9, 10, 15, 0.78) 54%, rgba(9, 10, 15, 0.52) 100%);
+  pointer-events: none;
+}
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.024) 0px,
+    rgba(255, 255, 255, 0.024) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+}
+.hero-banner.hero-cyan { border-color: rgba(6, 182, 212, 0.55); border-left-color: var(--cyan); }
+.hero-banner.hero-green { border-color: rgba(16, 185, 129, 0.5); border-left-color: var(--green); }
+.hero-banner-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.hero-banner h1 {
+  margin: 3px 0 4px 0;
+  font-size: 26px;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 18px rgba(230, 30, 42, 0.45);
+}
+.hero-cover-thumb {
+  width: 82px;
+  height: 108px;
+  object-fit: cover;
+  border: 2px solid var(--red);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), 0 0 18px rgba(230, 30, 42, 0.35);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Telemetry HUD Stat Cards */
+.hud-kpi-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.hud-kpi {
+  background: rgba(13, 15, 24, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 2px solid var(--red);
+  padding: 7px 10px;
+  backdrop-filter: blur(6px);
+}
+.hud-kpi .k { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.hud-kpi .v { font-family: var(--font-mono); font-size: 16px; font-weight: 900; color: #FFF; margin-top: 2px; }
+
+/* Animated EKG Biomonitor Line */
+.ekg-line {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: ekg-pulse 2.2s linear infinite;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+@keyframes ekg-pulse {
+  0% { stroke-dashoffset: 260; opacity: 0.9; }
+  75% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -260; opacity: 0.35; }
+}
+
+.pulse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  animation: live-blink 1.4s ease-in-out infinite;
+}
+@keyframes live-blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* Live Crew Vitals Telemetry Strip inside Current Game Manager */
+.crew-vitals-dock {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin: 10px 0 10px 0;
+}
+.vital-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(12, 14, 22, 0.86);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  border-left: 3px solid var(--cyan);
+  padding: 6px 9px;
+  border-radius: 3px;
+  backdrop-filter: blur(6px);
+}
+.vital-chip.wounded { border-left-color: var(--amber); border-color: rgba(245, 158, 11, 0.45); }
+.vital-chip.critical { border-left-color: var(--red); border-color: rgba(230, 30, 42, 0.75); box-shadow: 0 0 12px rgba(230, 30, 42, 0.25); }
+
+/* Character & Combatant Portrait Avatars */
+.avatar-sm {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1.5px solid var(--cyan);
+  flex-shrink: 0;
+}
+.avatar-md {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 2px solid var(--red);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+}
+.avatar-lg {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 2px solid var(--red);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+.avatar-pc { border-color: var(--cyan); }
+.avatar-ally { border-color: var(--green); }
+
+/* Built-In Cover & Portrait Art Gallery Picker */
+.art-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.art-pick-card {
+  position: relative;
+  border: 2px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--bg-input);
+  padding: 0;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.art-pick-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+.art-pick-card.active {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red), 0 0 14px rgba(230, 30, 42, 0.55);
+}
+.art-pick-card img { width: 100%; height: 74px; object-fit: cover; display: block; }
+.art-pick-card.cover-ratio img { height: 96px; }
+.art-pick-card span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 3px 2px;
+  background: rgba(9, 10, 15, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Visual Project Library Cards */
+.proj-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 10px;
+}
+.proj-visual-card {
+  display: flex;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-bright);
+  border-radius: 4px;
+  padding: 10px;
+  align-items: center;
+}
+.proj-visual-card.active { border-color: var(--red); border-left-color: var(--red); background: linear-gradient(90deg, rgba(230,30,42,0.12), var(--bg-card)); }
+.proj-visual-thumb {
+  width: 62px;
+  height: 82px;
+  object-fit: cover;
+  border: 1.5px solid var(--red);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Enhanced Beat Chart Cyber-Grid Backdrop */
+.bc-canvas-wrap {
+  background-color: #080A11;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(230, 30, 42, 0.08), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.08), transparent 45%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Humanity Cyberpsychosis Meter */
+.hum-track {
+  height: 7px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.hum-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #E61E2A 0%, #F59E0B 30%, #06B6D4 75%, #10B981 100%);
+  transition: width 0.2s;
+}
+
+@media (max-width: 860px) {
+  .hud-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-banner { padding: 14px 12px; }
+  .hero-banner h1 { font-size: 20px; }
+  .hero-cover-thumb { width: 60px; height: 80px; }
+  .proj-card-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================================
    CURRENT GAME MANAGER // LIVE SESSION COMMAND
    ============================================================================ */
 .ls-command-strip {
-  background: var(--bg-panel);
+  background-color: var(--bg-panel);
   border: 1px solid var(--border-bright);
   border-top: 3px solid var(--green);
   border-radius: var(--radius);

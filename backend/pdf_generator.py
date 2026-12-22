@@ -19,7 +19,7 @@ from markupsafe import Markup
 
 from backend.models import AdventureProject, PdfOptions
 from backend.srd_data import BLACK_ICE_CATALOG, calculate_net_architecture_cost, get_full_reference_bundle
-from backend.storage import ASSETS_DIR, EXPORTS_DIR
+from backend.storage import ASSETS_DIR, EXPORTS_DIR, ROOT_DIR
 from backend.svg_renderer import (
     render_beat_chart_svg,
     render_clock_svg,
@@ -63,14 +63,19 @@ def _asset_to_data_uri(asset_url: str) -> Optional[str]:
         return None
     if asset_url.startswith("data:"):
         return asset_url
+    path = None
     if asset_url.startswith("/assets/"):
-        fname = asset_url.replace("/assets/", "", 1)
-        path = ASSETS_DIR / fname
-        if path.exists() and path.is_file():
-            mime, _ = mimetypes.guess_type(str(path))
-            mime = mime or "image/png"
-            b64 = base64.b64encode(path.read_bytes()).decode("ascii")
-            return f"data:{mime};base64,{b64}"
+        path = ASSETS_DIR / asset_url.replace("/assets/", "", 1)
+    elif asset_url.startswith("./img/") or asset_url.startswith("/img/"):
+        fname = asset_url.replace("./img/", "", 1).replace("/img/", "", 1)
+        path = ROOT_DIR / "frontend" / "img" / fname
+    if path and path.exists() and path.is_file():
+        mime, _ = mimetypes.guess_type(str(path))
+        if not mime and path.suffix.lower() == ".webp":
+            mime = "image/webp"
+        mime = mime or "image/png"
+        b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+        return f"data:{mime};base64,{b64}"
     return None
 
 
@@ -135,12 +140,16 @@ def render_adventure_html(project: AdventureProject, options: Optional[PdfOption
     clock_svgs = {clk.id: render_clock_svg(clk, size=68, theme=theme) for clk in project.clocks}
     encounter_balances = {enc.id: evaluate_encounter_balance(enc, project.party_size) for enc in project.encounters}
 
-    # Embed uploaded assets as data URIs so HTML preview & PDF work 100% self-contained
+    # Embed uploaded & built-in assets as data URIs so HTML preview & PDF work 100% self-contained
     asset_uris: Dict[str, str] = {}
     for loc in project.locations:
         uri = _asset_to_data_uri(loc.map_image)
         if uri:
             asset_uris[loc.map_image] = uri
+    for npc in project.npcs:
+        uri = _asset_to_data_uri(npc.portrait_image)
+        if uri:
+            asset_uris[npc.portrait_image] = uri
     for hnd in project.handouts:
         uri = _asset_to_data_uri(hnd.image_url)
         if uri:

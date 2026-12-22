@@ -1,6 +1,7 @@
 // Main Router, Top Bar, Keyboard Shortcuts & Project Library / New Adventure Wizard
 
 import { api } from "./api.js";
+import { HERO_ART } from "./art_catalog.js";
 import { renderBeatChartView } from "./beat_chart.js";
 import { renderFactionsView, renderManuscriptView, renderOverviewView, renderRewardsView } from "./editors.js";
 import { renderPdfStudioView } from "./pdf_studio.js";
@@ -121,19 +122,23 @@ function openProjectLibraryModal() {
         </div>
 
         <div class="panel-title" style="margin-top:14px;"><span>Your Saved Projects (${store.projectsList.length})</span></div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="proj-card-grid">
           ${store.projectsList.map((item) => `
-            <div style="background:var(--bg-card);border:1px solid ${store.project?.id === item.id ? "var(--red)" : "var(--border)"};padding:10px 12px;border-radius:3px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
-              <div>
-                <div style="font-weight:800;font-size:14px;">${escHtml(item.title)} <span class="badge badge-red">${FORMAT_BADGES[item.adventure_format] || item.adventure_format}</span></div>
-                <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:2px;">
+            <div class="proj-visual-card ${store.project?.id === item.id ? "active" : ""}">
+              <img class="proj-visual-thumb" src="${escHtml(item.cover_image || HERO_ART.nightcity)}" alt="" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span>${escHtml(item.title)}</span>
+                  <span class="badge badge-red">${FORMAT_BADGES[item.adventure_format] || item.adventure_format}</span>
+                </div>
+                <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin:4px 0 8px 0;">
                   ${escHtml(item.primary_district)} · ${item.episode_count} Ep · ${item.beat_count} Beats · ${item.npc_count} NPCs
                 </div>
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-cyan btn-sm" data-open-proj="${item.id}">Open</button>
-                <button class="btn btn-ghost btn-sm" data-dup-proj="${item.id}">Duplicate</button>
-                <button class="btn btn-danger btn-sm" data-del-proj="${item.id}">Delete</button>
+                <div class="btn-row">
+                  <button class="btn btn-cyan btn-sm" data-open-proj="${item.id}">Open</button>
+                  <button class="btn btn-ghost btn-sm" data-dup-proj="${item.id}">Duplicate</button>
+                  <button class="btn btn-danger btn-sm" data-del-proj="${item.id}">Delete</button>
+                </div>
               </div>
             </div>
           `).join("")}

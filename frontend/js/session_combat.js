@@ -6,6 +6,7 @@
 // - 2d6 Body & Head Critical Injuries (+5 Direct Bonus Damage, Base Death Save Penalty)
 // - Live NET Architecture Floor-by-Floor Run with Black ICE REZ & Demon Actions
 
+import { HERO_ART, getDefaultPortrait } from "./art_catalog.js";
 import { escHtml, store, toast, uid } from "./state.js";
 
 export const STATUS_CONDITIONS = [
@@ -252,6 +253,7 @@ export function spawnNpcIntoCombat(project, npc, labelOverride = null, side = "e
     statuses: [],
     injuries: [],
     weapons: makeWeaponsFromNpc(npc),
+    portrait_image: npc.portrait_image || getDefaultPortrait(npc.role, npc.tier),
     notes: npc.tactics || npc.skill_bases?.slice(0, 90) || "",
   };
   ls.combatants.push(cmb);
@@ -269,6 +271,7 @@ export function syncCrewIntoCombat(project) {
       exists.hp_current = pc.hp_current;
       exists.head_sp = pc.head_sp;
       exists.body_sp = pc.body_sp;
+      exists.portrait_image = pc.portrait_image || exists.portrait_image || getDefaultPortrait(pc.role);
       continue;
     }
     const initRoll = rollCpr1d10();
@@ -294,6 +297,7 @@ export function syncCrewIntoCombat(project) {
       statuses: [],
       injuries: JSON.parse(JSON.stringify(pc.injuries || [])),
       weapons: [{ name: pc.weapons_summary?.split(",")[0] || "Primary Weapon", damage: "4d6", rof: 1, ammo_max: 8, ammo_current: 8, notes: "" }],
+      portrait_image: pc.portrait_image || getDefaultPortrait(pc.role),
       notes: pc.weapons_summary || "",
     });
     added++;
@@ -407,41 +411,43 @@ export function renderFirefightTab(host, project, srd, rerender) {
   if (ls.turn_index >= cmbs.length) ls.turn_index = 0;
 
   host.innerHTML = `
-    <!-- COMBAT COMMAND BAR -->
-    <div class="panel panel-accent" style="padding:12px;">
-      <div class="btn-row" style="justify-content:space-between;margin-bottom:10px;">
-        <div class="btn-row">
-          <span class="badge badge-red" style="font-size:13px;padding:5px 11px;">ROUND ${ls.combat_round}</span>
-          <button class="btn btn-ghost btn-sm" id="fnf-prev">◀ Prev</button>
-          <button class="btn btn-primary btn-sm" id="fnf-next">Next Turn ▶</button>
-          <button class="btn btn-cyan btn-sm" id="fnf-roll-all">🎲 Roll All Init</button>
-          <button class="btn btn-ghost btn-sm" id="fnf-sort">⇅ Sort Queue</button>
+    <!-- CINEMATIC FIREFIGHT COMMAND BAR -->
+    <div class="hero-banner" style="background-image:url('${HERO_ART.firefight}');padding:14px 16px;">
+      <div style="position:relative;z-index:2;">
+        <div class="btn-row" style="justify-content:space-between;margin-bottom:10px;">
+          <div class="btn-row">
+            <span class="badge badge-red" style="font-size:13px;padding:5px 11px;">⚔ ROUND ${ls.combat_round}</span>
+            <button class="btn btn-ghost btn-sm" id="fnf-prev">◀ Prev</button>
+            <button class="btn btn-primary btn-sm" id="fnf-next">Next Turn ▶</button>
+            <button class="btn btn-cyan btn-sm" id="fnf-roll-all">🎲 Roll All Init</button>
+            <button class="btn btn-ghost btn-sm" id="fnf-sort">⇅ Sort Queue</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-cyan btn-sm" id="fnf-sync-crew">+ Sync Crew (${ls.crew.length})</button>
+            <button class="btn btn-danger btn-sm" id="fnf-clear-dead">Clear Dead</button>
+            <button class="btn btn-danger btn-sm" id="fnf-reset-fight">Clear Board</button>
+          </div>
         </div>
-        <div class="btn-row">
-          <button class="btn btn-cyan btn-sm" id="fnf-sync-crew">+ Sync Crew (${ls.crew.length})</button>
-          <button class="btn btn-danger btn-sm" id="fnf-clear-dead">Clear Dead</button>
-          <button class="btn btn-danger btn-sm" id="fnf-reset-fight">Clear Board</button>
-        </div>
-      </div>
 
-      <div class="grid-3" style="gap:8px;">
-        <div style="display:flex;gap:5px;">
-          <select id="fnf-load-enc">
-            <option value="">⚔ Spawn Adventure Encounter...</option>
-            ${(project.encounters || []).map((e) => `<option value="${e.id}">${escHtml(e.name)} (${(e.units || []).reduce((a, u) => a + (u.quantity || 1), 0)} foes)</option>`).join("")}
-          </select>
-        </div>
-        <div style="display:flex;gap:5px;">
-          <select id="fnf-spawn-cast">
-            <option value="">+ Spawn Cast NPC...</option>
-            ${(project.npcs || []).map((n) => `<option value="${n.id}">[${n.tier}] ${escHtml(n.name)}</option>`).join("")}
-          </select>
-        </div>
-        <div style="display:flex;gap:5px;">
-          <select id="fnf-spawn-preset">
-            <option value="">+ Quick Corebook Mook/Boss...</option>
-            ${(srd.npc_presets || []).map((pr) => `<option value="${pr.preset_id}">[${pr.tier}] ${escHtml(pr.name)} (HP ${pr.hp})</option>`).join("")}
-          </select>
+        <div class="grid-3" style="gap:8px;">
+          <div style="display:flex;gap:5px;">
+            <select id="fnf-load-enc">
+              <option value="">⚔ Spawn Adventure Encounter...</option>
+              ${(project.encounters || []).map((e) => `<option value="${e.id}">${escHtml(e.name)} (${(e.units || []).reduce((a, u) => a + (u.quantity || 1), 0)} foes)</option>`).join("")}
+            </select>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <select id="fnf-spawn-cast">
+              <option value="">+ Spawn Cast NPC...</option>
+              ${(project.npcs || []).map((n) => `<option value="${n.id}">[${n.tier}] ${escHtml(n.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <select id="fnf-spawn-preset">
+              <option value="">+ Quick Corebook Mook/Boss...</option>
+              ${(srd.npc_presets || []).map((pr) => `<option value="${pr.preset_id}">[${pr.tier}] ${escHtml(pr.name)} (HP ${pr.hp})</option>`).join("")}
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -464,12 +470,15 @@ export function renderFirefightTab(host, project, srd, rerender) {
           const hpPct = Math.max(0, Math.min(100, Math.round((c.hp_current / Math.max(1, c.hp_max)) * 100)));
           const sideCol = c.side === "pc" ? "var(--cyan)" : c.side === "ally" ? "var(--green)" : c.side === "neutral" ? "var(--amber)" : "var(--red)";
           const isMortal = !c.is_dead && c.hp_current <= 0;
+          const av = c.portrait_image || getDefaultPortrait(c.tier, c.name);
+          const avCls = c.side === "pc" ? "avatar-pc" : c.side === "ally" ? "avatar-ally" : "";
 
           return `
             <div class="cmb-card ${isTurn ? "active-turn" : ""} ${c.is_dead ? "dead" : ""}" style="border-left:5px solid ${sideCol};" data-cmb-id="${c.id}">
               <!-- HEADER -->
               <div class="cmb-head">
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+                  <img class="avatar-md ${avCls}" src="${escHtml(av)}" alt="${escHtml(c.name)}" />
                   ${isTurn ? `<span class="badge badge-red">▶ ACTIVE TURN</span>` : ""}
                   <input type="number" class="cmb-init-inp" data-cf="initiative" value="${c.initiative}" title="Initiative (REF + 1d10)" />
                   <strong style="font-size:14.5px;">${escHtml(c.name)}</strong>
@@ -937,33 +946,35 @@ export function renderNetRunTab(host, project, srd, rerender) {
   const demonInfo = activeNet && activeNet.demon !== "None" ? srd.demons[activeNet.demon] : null;
 
   host.innerHTML = `
-    <div class="panel panel-accent" style="padding:12px;">
-      <div class="btn-row" style="justify-content:space-between;margin-bottom:10px;">
-        <div class="btn-row">
-          <select id="nr-pick-net" style="max-width:260px;">
-            <option value="">⌘ Select Adventure NET Architecture...</option>
-            ${(project.net_architectures || []).map((n) => `<option value="${n.id}" ${nr.net_id === n.id ? "selected" : ""}>${escHtml(n.name)} (${n.difficulty} · ${n.floors.length}F)</option>`).join("")}
-          </select>
-          <button class="btn btn-primary btn-sm" id="nr-jack-in">⚡ Jack In / Reset Run</button>
+    <div class="hero-banner hero-cyan" style="background-image:url('${HERO_ART.netrun}');padding:14px 16px;">
+      <div style="position:relative;z-index:2;">
+        <div class="btn-row" style="justify-content:space-between;margin-bottom:10px;">
+          <div class="btn-row">
+            <select id="nr-pick-net" style="max-width:260px;">
+              <option value="">⌘ Select Adventure NET Architecture...</option>
+              ${(project.net_architectures || []).map((n) => `<option value="${n.id}" ${nr.net_id === n.id ? "selected" : ""}>${escHtml(n.name)} (${n.difficulty} · ${n.floors.length}F)</option>`).join("")}
+            </select>
+            <button class="btn btn-primary btn-sm" id="nr-jack-in">⚡ Jack In / Reset Run</button>
+          </div>
+          ${activeNet ? `
+          <div class="btn-row">
+            <span class="badge badge-cyan">FLOOR F${nr.current_floor} (${escHtml(nr.current_branch)})</span>
+            <span class="badge badge-amber">NET ACTIONS: ${nr.net_actions_left} / ${nr.net_actions_max}</span>
+            <button class="btn btn-ghost btn-sm" id="nr-spend-act">−1 Action</button>
+            <button class="btn btn-cyan btn-sm" id="nr-new-turn">↻ New NET Turn</button>
+          </div>` : ""}
         </div>
-        ${activeNet ? `
-        <div class="btn-row">
-          <span class="badge badge-cyan">FLOOR F${nr.current_floor} (${escHtml(nr.current_branch)})</span>
-          <span class="badge badge-amber">NET ACTIONS: ${nr.net_actions_left} / ${nr.net_actions_max}</span>
-          <button class="btn btn-ghost btn-sm" id="nr-spend-act">−1 Action</button>
-          <button class="btn btn-cyan btn-sm" id="nr-new-turn">↻ New NET Turn</button>
-        </div>` : ""}
-      </div>
 
-      ${activeNet ? `
-      <div class="grid-4" style="gap:8px;">
-        <div class="field" style="margin:0;"><label>Netrunner Handle</label><input type="text" id="nr-name" value="${escHtml(nr.netrunner_name)}" /></div>
-        <div class="field" style="margin:0;"><label>Interface Rank</label><input type="number" min="1" max="10" id="nr-rank" value="${nr.interface_rank}" /></div>
-        <div class="field" style="margin:0;"><label>Planted Virus at Bottom</label><input type="text" id="nr-virus" value="${escHtml(nr.virus_planted)}" placeholder="e.g. Backdoor / Wipe Logs..." /></div>
-        <div class="field" style="margin:0;"><label>Quick Interface Roll</label>
-          <button class="btn btn-cyan btn-block" id="nr-roll-intf">🎲 Roll Interface (+${nr.interface_rank} + 1d10)</button>
-        </div>
-      </div>` : `<p style="color:var(--muted);margin:6px 0 0 0;">Pick any NET Architecture from your adventure and click <strong>Jack In</strong> to run floors, Black ICE REZ, Passwords, Control Nodes, and Demons live!</p>`}
+        ${activeNet ? `
+        <div class="grid-4" style="gap:8px;">
+          <div class="field" style="margin:0;"><label>Netrunner Handle</label><input type="text" id="nr-name" value="${escHtml(nr.netrunner_name)}" /></div>
+          <div class="field" style="margin:0;"><label>Interface Rank</label><input type="number" min="1" max="10" id="nr-rank" value="${nr.interface_rank}" /></div>
+          <div class="field" style="margin:0;"><label>Planted Virus at Bottom</label><input type="text" id="nr-virus" value="${escHtml(nr.virus_planted)}" placeholder="e.g. Backdoor / Wipe Logs..." /></div>
+          <div class="field" style="margin:0;"><label>Quick Interface Roll</label>
+            <button class="btn btn-cyan btn-block" id="nr-roll-intf">🎲 Roll Interface (+${nr.interface_rank} + 1d10)</button>
+          </div>
+        </div>` : `<p style="color:var(--ink-soft);margin:6px 0 0 0;">Pick any NET Architecture from your adventure and click <strong>Jack In</strong> to run floors, Black ICE REZ, Passwords, Control Nodes, and Demons live!</p>`}
+      </div>
     </div>
 
     ${activeNet ? `

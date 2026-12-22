@@ -1,6 +1,7 @@
 // Writing & Campaign Editors: Overview, Factions & Clocks, Episodes & Script Manuscript, Rewards & IP
 
 import { api } from "./api.js";
+import { COVER_GALLERY, HERO_ART } from "./art_catalog.js";
 import { escHtml, store, toast, uid } from "./state.js";
 
 // ============================================================================
@@ -13,17 +14,32 @@ export function renderOverviewView(container) {
 
   const selectedZone = srd.night_city_zones.find((z) => z.zone === p.primary_zone) || srd.night_city_zones[0];
   const districts = selectedZone ? selectedZone.districts : [];
+  const totalBeats = (p.episodes || []).reduce((acc, e) => acc + (e.beat_chart?.nodes?.length || 0), 0);
+  const totalMins = (p.episodes || []).reduce((acc, e) => acc + (e.beat_chart?.nodes || []).reduce((a, b) => a + (b.duration_minutes || 30), 0), 0);
+  const heroCover = p.cover_image || COVER_GALLERY[0].url;
 
   container.innerHTML = `
-    <div class="view-header">
-      <div>
-        <div class="kicker">01 // MISSION DOSSIER &amp; PREMISE</div>
-        <h1>${escHtml(p.title || "Untitled Adventure")}</h1>
-        <div class="view-sub">Define your scope (One-Shot, Mini-Campaign, Full Campaign, or Sandbox), secret GM truth, mood, and Lifepath hooks.</div>
+    <div class="hero-banner" style="background-image:url('${HERO_ART.nightcity}');">
+      <div class="hero-banner-inner">
+        <div style="display:flex;align-items:center;gap:14px;flex:1 1 260px;min-width:240px;">
+          <img class="hero-cover-thumb" src="${escHtml(heroCover)}" alt="Adventure Cover" />
+          <div style="flex:1;min-width:0;">
+            <div class="kicker">01 // MISSION DOSSIER &amp; PREMISE · ${escHtml(p.primary_district || "NIGHT CITY")}</div>
+            <h1 id="ov-hero-title">${escHtml(p.title || "Untitled Adventure")}</h1>
+            <div class="view-sub" style="color:var(--ink-soft);">${escHtml(p.subtitle || "Define your scope, secret GM truth, mood, cover art, and Lifepath hooks.")}</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-cyan btn-sm" id="ov-gen-seed">⚡ Inspire Random Gig Seed</button>
+          <button class="btn btn-primary btn-sm" id="ov-go-bc">Open Beat Chart →</button>
+        </div>
       </div>
-      <div class="btn-row">
-        <button class="btn btn-cyan btn-sm" id="ov-gen-seed">⚡ Inspire Random Gig Seed</button>
-        <button class="btn btn-primary btn-sm" id="ov-go-bc">Open Beat Chart →</button>
+      <div class="hud-kpi-row">
+        <div class="hud-kpi"><div class="k">Episodes / Gigs</div><div class="v">${(p.episodes || []).length}</div></div>
+        <div class="hud-kpi" style="border-top-color:var(--cyan);"><div class="k">Beats · Est. Time</div><div class="v">${totalBeats} <span style="font-size:11px;color:var(--cyan);">~${(totalMins / 60).toFixed(1)}h</span></div></div>
+        <div class="hud-kpi" style="border-top-color:var(--amber);"><div class="k">Cast &amp; Locations</div><div class="v">${(p.npcs || []).length} <span style="font-size:11px;color:var(--muted);">/ ${(p.locations || []).length} loc</span></div></div>
+        <div class="hud-kpi" style="border-top-color:var(--green);"><div class="k">Firefights · NETs</div><div class="v">${(p.encounters || []).length} <span style="font-size:11px;color:var(--muted);">/ ${(p.net_architectures || []).length} net</span></div></div>
+        <div class="hud-kpi"><div class="k">Props &amp; Clocks</div><div class="v">${(p.handouts || []).length} <span style="font-size:11px;color:var(--muted);">/ ${(p.clocks || []).length} clk</span></div></div>
       </div>
     </div>
 
@@ -103,14 +119,21 @@ export function renderOverviewView(container) {
         <div class="field">
           <label>Cover Tagline / Hook Quote</label>
           <input type="text" data-bind="tagline" value="${escHtml(p.tagline)}" placeholder="One punchy sentence for the PDF cover..." />
-        </div>
-        <div class="field">
-          <label>Custom Cover Image (Optional — otherwise Procedural RED Vector Art is used)</label>
+          <label style="margin-top:10px;">Upload Custom Cover Image (Optional)</label>
           <div style="display:flex;gap:8px;align-items:center;">
             <input type="file" id="ov-cover-upload" accept="image/*" style="padding:4px;" />
-            ${p.cover_image ? `<button class="btn btn-danger btn-sm" id="ov-cover-clear">Clear</button>` : ""}
+            ${p.cover_image ? `<button class="btn btn-danger btn-sm" id="ov-cover-clear">Reset to Vector</button>` : ""}
           </div>
-          ${p.cover_image ? `<div style="margin-top:6px;"><img src="${escHtml(p.cover_image)}" style="max-height:70px;border:1px solid var(--red);" /></div>` : ""}
+        </div>
+        <div class="field">
+          <label>Built-In Cyberpunk RED Cover Art Gallery (1-Click — Embeds in PDF!)</label>
+          <div class="art-gallery-grid">
+            ${COVER_GALLERY.map((art) => `
+              <button type="button" class="art-pick-card cover-ratio ${p.cover_image === art.url ? "active" : ""}" data-pick-cover="${escHtml(art.url)}" title="${escHtml(art.label)}">
+                <img src="${escHtml(art.url)}" alt="${escHtml(art.label)}" />
+                <span>${escHtml(art.label)}</span>
+              </button>`).join("")}
+          </div>
         </div>
       </div>
     </div>
@@ -175,9 +198,18 @@ export function renderOverviewView(container) {
     el.addEventListener("input", () => {
       p[el.dataset.bind] = el.value;
       if (el.dataset.bind === "title") {
-        container.querySelector(".view-header h1").textContent = p.title || "Untitled Adventure";
+        const h1 = container.querySelector("#ov-hero-title");
+        if (h1) h1.textContent = p.title || "Untitled Adventure";
       }
       store.markDirty();
+    });
+  });
+
+  container.querySelectorAll("[data-pick-cover]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      p.cover_image = btn.dataset.pickCover;
+      store.markDirty(true);
+      toast("Selected Cyberpunk RED cover artwork!", "ok");
     });
   });
 

@@ -436,6 +436,7 @@ class CrewMember(BaseModel):
     session_ip: int = 0
     weapons_summary: str = "Heavy Pistol (3d6, ROF 2), Assault Rifle (5d6)"
     lifepath_note: str = ""
+    portrait_image: str = ""
     injuries: List[ActiveInjury] = Field(default_factory=list)
 
 
@@ -470,6 +471,7 @@ class Combatant(BaseModel):
     statuses: List[str] = Field(default_factory=list)
     injuries: List[ActiveInjury] = Field(default_factory=list)
     weapons: List[CombatantWeapon] = Field(default_factory=list)
+    portrait_image: str = ""
     notes: str = ""
 
 

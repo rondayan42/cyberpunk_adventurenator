@@ -1,6 +1,7 @@
 // World & Mechanics Editors: Locations & Maps, Cast & NPC Statblocks, Combat Encounters, NET Architectures, Screamsheets & Handouts
 
 import { api } from "./api.js";
+import { HERO_ART, PORTRAIT_GALLERY, getDefaultPortrait } from "./art_catalog.js";
 import { calcCorebookHP, escHtml, store, toast, uid } from "./state.js";
 
 // ============================================================================
@@ -206,22 +207,54 @@ export function renderNpcsView(container) {
     <div class="split-layout">
       <div class="list-rail">
         <strong style="font-size:12px;display:block;margin-bottom:8px;">CAST (${p.npcs.length})</strong>
-        ${p.npcs.map((n) => `
-          <button class="list-item ${npc?.id === n.id ? "active" : ""}" data-npc-sel="${n.id}">
-            <div class="li-title">${escHtml(n.name)}</div>
-            <div class="li-meta">${escHtml(n.tier)} · ${n.statblock_mode === "three_goon" ? `CN +${n.combat_number}` : `HP ${n.hp}`} · SP ${n.body_sp}</div>
-          </button>
-        `).join("")}
+        ${p.npcs.map((n) => {
+          const av = n.portrait_image || getDefaultPortrait(n.role, n.tier);
+          const avCls = ["Contact / Ally", "Fixer / Client"].includes(n.tier) ? "avatar-ally" : "";
+          return `
+          <button class="list-item ${npc?.id === n.id ? "active" : ""}" style="display:flex;align-items:center;gap:9px;" data-npc-sel="${n.id}">
+            <img class="avatar-sm ${avCls}" style="${avCls ? "" : "border-color:var(--red);"}" src="${escHtml(av)}" alt="" />
+            <div style="min-width:0;flex:1;">
+              <div class="li-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(n.name)}</div>
+              <div class="li-meta">${escHtml(n.tier)} · ${n.statblock_mode === "three_goon" ? `CN +${n.combat_number}` : `HP ${n.hp}`} · SP ${n.body_sp}</div>
+            </div>
+          </button>`;
+        }).join("")}
       </div>
 
       <div>
         ${!npc ? `<div class="panel"><p style="color:var(--muted);">Spawn a Corebook Mook/Boss preset or create a custom NPC.</p></div>` : `
           <div class="panel panel-accent">
             <div class="panel-title">
-              <span>${escHtml(npc.name)} <span class="badge badge-red">${escHtml(npc.tier)}</span></span>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img class="avatar-lg ${["Contact / Ally", "Fixer / Client"].includes(npc.tier) ? "avatar-ally" : ""}" src="${escHtml(npc.portrait_image || getDefaultPortrait(npc.role, npc.tier))}" alt="${escHtml(npc.name)}" />
+                <div>
+                  <div style="font-size:16px;font-weight:900;">${escHtml(npc.name)} <span class="badge badge-red">${escHtml(npc.tier)}</span></div>
+                  <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:3px;">${escHtml(npc.role || "Edgerunner")}${npc.faction_name ? ` · ${escHtml(npc.faction_name)}` : ""}</div>
+                </div>
+              </div>
               <div class="btn-row">
                 <button class="btn btn-cyan btn-sm" id="npc-calc-hp" title="Corebook Formula: 10 + 5 * ceil((BODY+WILL)/2)">Auto-Calc HP</button>
                 <button class="btn btn-danger btn-sm" id="npc-del">Delete NPC</button>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:10px;align-items:end;">
+              <div class="field" style="margin:0;">
+                <label>Archetype Portrait Gallery (1-Click — Syncs with Firefight &amp; PDF)</label>
+                <div class="art-gallery-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+                  ${PORTRAIT_GALLERY.map((art) => `
+                    <button type="button" class="art-pick-card ${npc.portrait_image === art.url ? "active" : ""}" data-npc-pick-art="${escHtml(art.url)}">
+                      <img src="${escHtml(art.url)}" alt="${escHtml(art.label)}" style="height:56px;" />
+                      <span>${escHtml(art.label)}</span>
+                    </button>`).join("")}
+                </div>
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Or Upload Custom Character Portrait</label>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="file" id="npc-portrait-upload" accept="image/*" style="padding:4px;" />
+                  ${npc.portrait_image ? `<button class="btn btn-ghost btn-sm" id="npc-portrait-clear">Auto</button>` : ""}
+                </div>
               </div>
             </div>
 
@@ -381,6 +414,28 @@ export function renderNpcsView(container) {
         store.markDirty();
       });
     });
+    container.querySelectorAll("[data-npc-pick-art]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        npc.portrait_image = btn.dataset.npcPickArt;
+        store.markDirty(true);
+      });
+    });
+    container.querySelector("#npc-portrait-upload")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const res = await api.uploadAsset(file);
+        npc.portrait_image = res.url;
+        store.markDirty(true);
+        toast("NPC portrait uploaded!", "ok");
+      } catch (err) {
+        toast(`Upload failed: ${err.message}`, "err");
+      }
+    });
+    container.querySelector("#npc-portrait-clear")?.addEventListener("click", () => {
+      npc.portrait_image = "";
+      store.markDirty(true);
+    });
     container.querySelector("#npc-mode")?.addEventListener("change", (e) => {
       npc.statblock_mode = e.target.value;
       store.markDirty(true);
@@ -440,13 +495,15 @@ export function renderEncountersView(container) {
   const bal = enc ? calcEncounterRating(enc, p.party_size) : null;
 
   container.innerHTML = `
-    <div class="view-header">
-      <div>
-        <div class="kicker">07 // FRIDAY NIGHT FIREFIGHT &amp; STREET TABLES</div>
-        <h1>Combat Encounters</h1>
-        <div class="view-sub">Automatic Corebook Balance Math (1 Mook = 1 PC · 1 Lt = 2 PCs · 1 Mini-Boss = 3 PCs · 1 Boss = 4 PCs) for your ${p.party_size}-PC Crew.</div>
+    <div class="hero-banner" style="background-image:url('${HERO_ART.firefight}');">
+      <div class="hero-banner-inner">
+        <div>
+          <div class="kicker">07 // FRIDAY NIGHT FIREFIGHT &amp; STREET TABLES</div>
+          <h1>Combat Encounters</h1>
+          <div class="view-sub" style="color:var(--ink-soft);">Automatic Corebook Balance Math (1 Mook = 1 PC · 1 Lt = 2 PCs · 1 Mini-Boss = 3 PCs · 1 Boss = 4 PCs) for your ${p.party_size}-PC Crew.</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="enc-add">+ New Encounter</button>
       </div>
-      <button class="btn btn-primary btn-sm" id="enc-add">+ New Encounter</button>
     </div>
 
     <div class="split-layout">
@@ -654,14 +711,16 @@ export function renderNetView(container) {
   const diffMeta = net ? srd.net_difficulty[net.difficulty] : null;
 
   container.innerHTML = `
-    <div class="view-header">
-      <div>
-        <div class="kicker">08 // CYBERSPACE ELEVATOR ARCHITECTURES (COREBOOK p. 209–218)</div>
-        <h1>NET Architectures &amp; Black ICE</h1>
-        <div class="view-sub">Build branching vertical NET subnets, auto-roll using the official 3d6 tables, price Home Security 2045 costs, and preview vector SVG diagrams.</div>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-primary btn-sm" id="net-add">+ New NET Architecture</button>
+    <div class="hero-banner hero-cyan" style="background-image:url('${HERO_ART.netrun}');">
+      <div class="hero-banner-inner">
+        <div>
+          <div class="kicker" style="color:var(--cyan);">08 // CYBERSPACE ELEVATOR ARCHITECTURES (COREBOOK p. 209–218)</div>
+          <h1>NET Architectures &amp; Black ICE</h1>
+          <div class="view-sub" style="color:var(--ink-soft);">Build branching vertical NET subnets, auto-roll using the official 3d6 tables, price Home Security 2045 costs, and preview vector SVG diagrams.</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="net-add">+ New NET Architecture</button>
+        </div>
       </div>
     </div>
 

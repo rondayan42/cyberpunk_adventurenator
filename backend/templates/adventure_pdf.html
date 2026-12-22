@@ -1150,9 +1150,12 @@
 {% for npc in project.npcs %}
 <div class="statblock-card">
   <div class="sb-header">
-    <div>
-      <span class="sb-name">{{ npc.name }}</span>
-      {% if npc.handle %}<span style="font-size:8.6pt;color:#94A3B8;margin-left:8px;">"{{ npc.handle }}"</span>{% endif %}
+    <div style="display:flex;align-items:center;gap:8px;">
+      {% if asset_uris.get(npc.portrait_image) %}<img src="{{ asset_uris[npc.portrait_image] }}" alt="" style="width:34px;height:34px;object-fit:cover;border:1.5px solid #E61E2A;border-radius:2px;" />{% endif %}
+      <div>
+        <span class="sb-name">{{ npc.name }}</span>
+        {% if npc.handle %}<span style="font-size:8.6pt;color:#94A3B8;margin-left:8px;">"{{ npc.handle }}"</span>{% endif %}
+      </div>
     </div>
     <div>
       <span style="font-size:8pt;color:#CBD5E1;margin-right:8px;">{{ npc.role }}{% if npc.role_rank %} {{ npc.role_rank }}{% endif %}{% if npc.faction_name %} · {{ npc.faction_name }}{% endif %}</span>

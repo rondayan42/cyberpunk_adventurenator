@@ -2,6 +2,7 @@
 // Supports BOTH PC Python Playwright Headless PDF AND Serverless Phone/Browser Print-to-PDF!
 
 import { api } from "./api.js";
+import { HERO_ART, renderReadinessRingSvg } from "./art_catalog.js";
 import { escHtml, store, toast } from "./state.js";
 
 export async function renderPdfStudioView(container) {
@@ -11,22 +12,24 @@ export async function renderPdfStudioView(container) {
   const offline = api.isOffline();
 
   container.innerHTML = `
-    <div class="view-header">
-      <div>
-        <div class="kicker">11 // FINALIZE, AUDIT &amp; AUTOMATIC PDF BOOK MAKER</div>
-        <h1>PDF Maker &amp; Readiness Audit</h1>
-        <div class="view-sub">
-          ${offline
-            ? "Offline / Mobile Mode: Preview the typeset book and tap Print / Save as PDF (uses iOS Safari / Android Chrome native vector PDF) or download a standalone HTML book."
-            : "PC Server Mode: Audit your adventure, preview live, and compile a publication-grade PDF automatically via Playwright Chromium (saved to exports/)."}
+    <div class="hero-banner" style="background-image:url('${p.cover_image || HERO_ART.nightcity}');">
+      <div class="hero-banner-inner">
+        <div>
+          <div class="kicker">11 // FINALIZE, AUDIT &amp; AUTOMATIC PDF BOOK MAKER</div>
+          <h1>PDF Maker &amp; Readiness Audit</h1>
+          <div class="view-sub" style="color:var(--ink-soft);">
+            ${offline
+              ? "Offline / Mobile Mode: Preview the typeset book and tap Print / Save as PDF (uses iOS Safari / Android Chrome native vector PDF) or download a standalone HTML book."
+              : "PC Server Mode: Audit your adventure, preview live, and compile a publication-grade PDF automatically via Playwright Chromium (saved to exports/)."}
+          </div>
         </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-ghost btn-sm" id="pdf-export-md">⬇ Markdown</button>
-        <button class="btn btn-ghost btn-sm" id="pdf-export-json">⬇ Backup JSON</button>
-        <button class="btn btn-ghost btn-sm" id="pdf-export-html">⬇ HTML Book</button>
-        <button class="btn btn-cyan btn-sm" id="pdf-refresh-preview">↻ Preview</button>
-        <button class="btn btn-primary" id="pdf-generate-btn">${offline ? "⎙ Print / Save as PDF" : "⎙ Generate & Download PDF"}</button>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" id="pdf-export-md">⬇ Markdown</button>
+          <button class="btn btn-ghost btn-sm" id="pdf-export-json">⬇ Backup JSON</button>
+          <button class="btn btn-ghost btn-sm" id="pdf-export-html">⬇ HTML Book</button>
+          <button class="btn btn-cyan btn-sm" id="pdf-refresh-preview">↻ Preview</button>
+          <button class="btn btn-primary" id="pdf-generate-btn">${offline ? "⎙ Print / Save as PDF" : "⎙ Generate & Download PDF"}</button>
+        </div>
       </div>
     </div>
 
@@ -138,10 +141,14 @@ export async function renderPdfStudioView(container) {
       const auditBox = container.querySelector("#pdf-audit-box");
       if (auditBox) {
         auditBox.innerHTML = `
-          <div class="panel-title"><span>Readiness Score: ${audit.score}% (${audit.passed}/${audit.total})</span></div>
-          <div class="meter-bar"><div class="meter-fill" style="width:${audit.score}%;"></div></div>
-          <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:8px;">
-            ${audit.total_beats} Total Beats · Est. ${audit.estimated_hours} hrs play time
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            ${renderReadinessRingSvg(audit.score, 64)}
+            <div>
+              <div style="font-weight:900;font-size:13px;text-transform:uppercase;">Readiness Score (${audit.passed}/${audit.total})</div>
+              <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-top:2px;">
+                ${audit.total_beats} Total Beats · Est. ${audit.estimated_hours} hrs
+              </div>
+            </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;">
             ${audit.checks.map((c) => `

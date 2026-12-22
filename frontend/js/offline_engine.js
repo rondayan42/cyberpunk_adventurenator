@@ -141,6 +141,7 @@ export async function listProjectsOffline() {
       subtitle: raw.subtitle || "",
       author: raw.author || "",
       adventure_format: raw.adventure_format || "oneshot_screamsheet",
+      cover_image: raw.cover_image || "",
       genre_tags: raw.genre_tags || [],
       primary_district: raw.primary_district || "",
       episode_count: (raw.episodes || []).length,

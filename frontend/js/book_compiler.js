@@ -277,6 +277,12 @@ const FORMAT_LABELS = {
   sandbox_district: "NIGHT CITY SANDBOX",
 };
 
+function resolveAssetUrl(u) {
+  if (!u) return "";
+  if (u.startsWith("data:") || u.startsWith("http:") || u.startsWith("https:")) return u;
+  try { return new URL(u, window.location.href).href; } catch (_) { return u; }
+}
+
 export function compileAdventureBookHtml(project, options, srd) {
   const opts = options || project.pdf_options;
   const theme = opts.theme || "official_red";
@@ -301,7 +307,7 @@ export function compileAdventureBookHtml(project, options, srd) {
   if (opts.include_cover) {
     sections.push(`
       <div class="cover-page">
-        ${project.cover_image ? `<img class="cover-bg-img" src="${esc(project.cover_image)}" alt="Cover"/>` : renderCoverArtSvgClient(opts.cover_motif)}
+        ${project.cover_image ? `<img class="cover-bg-img" src="${esc(resolveAssetUrl(project.cover_image))}" alt="Cover"/>` : renderCoverArtSvgClient(opts.cover_motif)}
         <div class="cover-overlay"></div>
         <div class="cover-frame"></div>
         <div class="cover-top">
@@ -427,7 +433,7 @@ export function compileAdventureBookHtml(project, options, srd) {
           ${loc.entry_exit_points ? `<p><strong>Access &amp; Exits:</strong> ${esc(loc.entry_exit_points)}</p>` : ""}
           ${(loc.areas || []).length ? `<table class="cpr-table"><thead><tr><th style="width:26%;">Zone / Room</th><th>Description &amp; Tactical Cover</th></tr></thead><tbody>${loc.areas.map((a) => `<tr><td><strong>${esc(a.name)}</strong></td><td>${esc(a.description)}${a.tactical_notes ? `<br><span style="color:var(--red);"><strong>Tactics:</strong> ${esc(a.tactical_notes)}</span>` : ""}</td></tr>`).join("")}</tbody></table>` : ""}
           ${loc.gm_secrets ? `<div class="fail-forward-box"><strong>GM Secret:</strong> ${md(loc.gm_secrets)}</div>` : ""}
-          ${loc.map_image ? `<img class="img-embed" src="${esc(loc.map_image)}" alt="${esc(loc.name)} Map"/>` : ""}
+          ${loc.map_image ? `<img class="img-embed" src="${esc(resolveAssetUrl(loc.map_image))}" alt="${esc(loc.name)} Map"/>` : ""}
         </div>`).join("")}
       `);
     }
@@ -438,7 +444,7 @@ export function compileAdventureBookHtml(project, options, srd) {
         <div class="section-break"></div>
         <div class="chapter-banner"><h1>DRAMATIS PERSONAE &amp; STATBLOCKS</h1><div class="sq-accent"></div></div>
         ${project.npcs.map((npc) => `<div class="statblock-card">
-          <div class="sb-header"><div><span class="sb-name">${esc(npc.name)}</span>${npc.handle ? `<span style="font-size:8.6pt;color:#94A3B8;margin-left:8px;">"${esc(npc.handle)}"</span>` : ""}</div><div><span style="font-size:8pt;color:#CBD5E1;margin-right:8px;">${esc(npc.role)}${npc.role_rank ? ` ${npc.role_rank}` : ""}${npc.faction_name ? ` · ${esc(npc.faction_name)}` : ""}</span><span class="sb-tier">${esc(npc.tier)}</span></div></div>
+          <div class="sb-header"><div style="display:flex;align-items:center;gap:8px;">${npc.portrait_image ? `<img src="${esc(resolveAssetUrl(npc.portrait_image))}" alt="" style="width:34px;height:34px;object-fit:cover;border:1.5px solid #E61E2A;border-radius:2px;"/>` : ""}<div><span class="sb-name">${esc(npc.name)}</span>${npc.handle ? `<span style="font-size:8.6pt;color:#94A3B8;margin-left:8px;">"${esc(npc.handle)}"</span>` : ""}</div></div><div><span style="font-size:8pt;color:#CBD5E1;margin-right:8px;">${esc(npc.role)}${npc.role_rank ? ` ${npc.role_rank}` : ""}${npc.faction_name ? ` · ${esc(npc.faction_name)}` : ""}</span><span class="sb-tier">${esc(npc.tier)}</span></div></div>
           <div class="sb-body">
             ${npc.statblock_mode === "three_goon"
               ? `<div class="three-goon-bar"><span>3-GOON COMBAT NUMBER: +${npc.combat_number}</span><span>HP: ${npc.hp} (SW ${npc.seriously_wounded})</span><span>ARMOR: ${esc(npc.armor_name)} (H:${npc.head_sp} / B:${npc.body_sp})</span></div>`
@@ -547,7 +553,7 @@ export function compileAdventureBookHtml(project, options, srd) {
       } else if (hnd.handout_type === "corp_memo" || hnd.handout_type === "datapool_post") {
         inner = `<div class="corp-memo"><div class="corp-stamp">${esc(hnd.doc_classification)}</div><div class="corp-fields"><div><strong>FROM:</strong> ${esc(hnd.doc_from)}</div><div><strong>TO:</strong> ${esc(hnd.doc_to)}</div><div><strong>DATE:</strong> ${esc(hnd.doc_date)}</div><div><strong>SUBJECT:</strong> ${esc(hnd.doc_subject)}</div></div><div class="corp-body">${esc(hnd.doc_body)}</div></div>`;
       } else {
-        inner = `<div style="text-align:center;">${hnd.image_url ? `<img class="img-embed" style="max-height:760px;" src="${esc(hnd.image_url)}" alt="${esc(hnd.title)}"/>` : ""}${hnd.caption ? `<p style="font-style:italic;color:var(--muted);">${esc(hnd.caption)}</p>` : ""}</div>`;
+        inner = `<div style="text-align:center;">${hnd.image_url ? `<img class="img-embed" style="max-height:760px;" src="${esc(resolveAssetUrl(hnd.image_url))}" alt="${esc(hnd.title)}"/>` : ""}${hnd.caption ? `<p style="font-style:italic;color:var(--muted);">${esc(hnd.caption)}</p>` : ""}</div>`;
       }
       sections.push(`
         <div class="handout-page">

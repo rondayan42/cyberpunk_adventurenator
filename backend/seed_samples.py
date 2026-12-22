@@ -207,6 +207,7 @@ def build_redline_extraction() -> AdventureProject:
         tactics="Never joins the firefight. Communicates via encrypted ZChat and pays promptly at the Pier 9 handoff.",
         quotes="\"Clean in, breathing out, chooms. You bring me Dr. Chen with her skull intact and I'll double the hazard bonus.\"",
         loot="Burner Agent with Night Market access codes.",
+        portrait_image="./img/portrait_fixer.webp",
     )
 
     npc_chen = NPC(
@@ -234,6 +235,7 @@ def build_redline_extraction() -> AdventureProject:
         tactics="Stays in cover, can patch up wounded PCs mid-escape (Paramedic 15!).",
         quotes="\"If we walk out without wiping Sub-Server 6, they'll turn fifty street kids into combat borgs by Friday!\"",
         loot="Her research credentials (worth 1,000eb to a Media or rival Corp if betrayed).",
+        portrait_image="./img/portrait_corp.webp",
     )
 
     npc_guards = NPC(
@@ -289,6 +291,7 @@ def build_redline_extraction() -> AdventureProject:
         tactics="Holds chokepoints behind her Bulletproof Shield, tosses Flashbang into hallways, coordinates with the Imp Demon.",
         quotes="\"Lock Sector Two. Shoot for center mass—keep the doctor breathing.\"",
         loot="Master RFID Keycard, Standard Assault Rifle (500eb), Bulletproof Shield.",
+        portrait_image="./img/portrait_corp.webp",
     )
 
     npc_bikers = NPC(
@@ -344,6 +347,7 @@ def build_redline_extraction() -> AdventureProject:
         tactics="Pops Sandevistan on Turn 1, flushes Crew out of container cover with Incendiary Shells, closes in with Cyber-Cleaver.",
         quotes="\"Hand over the doc's spine, meatbags, and I'll leave enough of you for Trauma Team to scrape up!\"",
         loot="Excellent Heavy Melee Cleaver (500eb), Shotgun, 600eb in loose credit chips.",
+        portrait_image="./img/portrait_solo.webp",
     )
 
     # NET Architecture (Branching 6-floor Standard Architecture!)
@@ -678,6 +682,7 @@ def build_redline_extraction() -> AdventureProject:
         primary_district="Watson Development (Kabuki)",
         year_setting="Night City, 2045 (Time of the Red)",
         content_warnings="Cyberpunk gunplay, corporate human experimentation, cyberpsychosis themes.",
+        cover_image="./img/cover_redline.webp",
         tagline="Four hours until BioDyne erases a whistleblower. One clinic, six floors of Black ICE, and a pack of Maelstrom sharks waiting on the pier.",
         player_pitch="Fixer 'Chrome' Vance needs a deniable crew tonight. A top cyber-neurologist wants out of a locked-down Biotechnica black-clinic in Watson before her 03:00 transfer. Get her out alive, get her to Pier 9, and collect 1,000eb each.",
         rest_of_the_story=(
@@ -724,10 +729,10 @@ def build_redline_extraction() -> AdventureProject:
             active_beat_id="beat_1",
             active_location_id="loc_noodle",
             crew=[
-                CrewMember(id="pc_1", handle="Kestrel", player_name="Player 1", role="Solo", role_rank=4, playstyle="Warrior", ref=8, body=7, will=6, move=6, emp=4, luck_max=5, luck_current=5, hp_max=45, hp_current=45, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=42, reputation=2, eurobucks=450, weapons_summary="Assault Rifle (5d6), Very Heavy Pistol (4d6), Wolvers (3d6)", lifepath_note="Former Militech contractor; Sgt. Rourke recognizes their callsign."),
-                CrewMember(id="pc_2", handle="Zero-Day", player_name="Player 2", role="Netrunner", role_rank=4, playstyle="Explorer", ref=6, body=4, will=7, move=6, emp=6, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=48, reputation=1, eurobucks=320, weapons_summary="Heavy Pistol (3d6, ROF 2), Cyberdeck (Sword, Armor, Banhammer, Speedy Gonzalvez)", lifepath_note="Tracked BioDyne subnet chatter before Vance even called."),
-                CrewMember(id="pc_3", handle="Spanner", player_name="Player 3", role="Tech", role_rank=4, playstyle="Socializer", ref=6, body=6, will=6, move=5, emp=6, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=50, reputation=1, eurobucks=580, weapons_summary="Shotgun (5d6), Techtool, Grapple Gun, EMP Microwaver", lifepath_note="Dr. Maya Chen once patched their sister's neural link pro bono."),
-                CrewMember(id="pc_4", handle="Silk", player_name="Player 4", role="Fixer", role_rank=4, playstyle="Roleplayer", ref=6, body=5, will=6, move=6, emp=8, luck_max=7, luck_current=7, hp_max=40, hp_current=40, head_sp_max=7, head_sp=7, body_sp_max=11, body_sp=11, humanity_max=80, humanity_current=72, reputation=3, eurobucks=900, weapons_summary="Excellent Heavy Pistol (3d6, +1 Atk), Concealed Blade (2d6)", lifepath_note="Owes Chrome Vance a quiet favor from a Watson Night Market deal."),
+                CrewMember(id="pc_1", handle="Kestrel", player_name="Player 1", role="Solo", role_rank=4, playstyle="Warrior", ref=8, body=7, will=6, move=6, emp=4, luck_max=5, luck_current=5, hp_max=45, hp_current=45, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=42, reputation=2, eurobucks=450, weapons_summary="Assault Rifle (5d6), Very Heavy Pistol (4d6), Wolvers (3d6)", lifepath_note="Former Militech contractor; Sgt. Rourke recognizes their callsign.", portrait_image="./img/portrait_solo.webp"),
+                CrewMember(id="pc_2", handle="Zero-Day", player_name="Player 2", role="Netrunner", role_rank=4, playstyle="Explorer", ref=6, body=4, will=7, move=6, emp=6, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=48, reputation=1, eurobucks=320, weapons_summary="Heavy Pistol (3d6, ROF 2), Cyberdeck (Sword, Armor, Banhammer, Speedy Gonzalvez)", lifepath_note="Tracked BioDyne subnet chatter before Vance even called.", portrait_image="./img/portrait_netrunner.webp"),
+                CrewMember(id="pc_3", handle="Spanner", player_name="Player 3", role="Tech", role_rank=4, playstyle="Socializer", ref=6, body=6, will=6, move=5, emp=6, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=50, reputation=1, eurobucks=580, weapons_summary="Shotgun (5d6), Techtool, Grapple Gun, EMP Microwaver", lifepath_note="Dr. Maya Chen once patched their sister's neural link pro bono.", portrait_image="./img/portrait_corp.webp"),
+                CrewMember(id="pc_4", handle="Silk", player_name="Player 4", role="Fixer", role_rank=4, playstyle="Roleplayer", ref=6, body=5, will=6, move=6, emp=8, luck_max=7, luck_current=7, hp_max=40, hp_current=40, head_sp_max=7, head_sp=7, body_sp_max=11, body_sp=11, humanity_max=80, humanity_current=72, reputation=3, eurobucks=900, weapons_summary="Excellent Heavy Pistol (3d6, +1 Atk), Concealed Blade (2d6)", lifepath_note="Owes Chrome Vance a quiet favor from a Watson Night Market deal.", portrait_image="./img/portrait_fixer.webp"),
             ],
         ),
     )
@@ -809,6 +814,7 @@ def build_ashes_of_the_glen() -> AdventureProject:
         appearance="Silver-braided matriarch with mechanical knuckles from her shipyard years and a smile that hides steel.",
         motivation="Protect her late husband's bar and the 300 working families living above 4th Street.",
         quotes="\"They bombed this city once and we stayed. Think a suit in a shiny tower scares me?\"",
+        portrait_image="./img/portrait_fixer.webp",
     )
 
     npc_mercer = NPC(
@@ -821,6 +827,7 @@ def build_ashes_of_the_glen() -> AdventureProject:
         cyberware_gear="Trauma Team Executive Card, Internal Agent, Encrypted Ledger Chip, 2 Corporate Bodyguards always nearby",
         motivation="Deliver the 4th Street land parcel ahead of Q4 to claim a Continental Brands board seat.",
         fears_weaknesses="Public proof linking Apex Civic Renewal's funds to Red Chrome Legion weapons destroys his career instantly.",
+        portrait_image="./img/portrait_corp.webp",
     )
 
     npc_vex = NPC(
@@ -835,6 +842,7 @@ def build_ashes_of_the_glen() -> AdventureProject:
         skill_bases="Combat Awareness 4, Autofire 13, Brawling 13, Evasion 12, Intimidation 14, Melee Weapon 14, Shoulder Arms 14, Tactics 11",
         cyberware_gear="Cyberarm, Kerenzikov Speedware, Military Radio, Encrypted Burner Phone from Julian Mercer",
         motivation="Rule the Glen border and crush anyone calling him a corporate lapdog.",
+        portrait_image="./img/portrait_solo.webp",
     )
 
     # Episode 1 Beat Chart
@@ -983,6 +991,7 @@ def build_ashes_of_the_glen() -> AdventureProject:
         primary_zone="Rebuilding Urban Center",
         primary_district="The Glen",
         year_setting="Night City, 2045 (Time of the Red)",
+        cover_image="./img/cover_glen.webp",
         tagline="Corporations don't just nuke neighborhoods anymore—they starve the grid, pay the boostergangs, and buy the ashes.",
         player_pitch="The Copper Kettle on 4th Street is the last safe haven between The Glen's shiny courts and the Combat Zone. Now Red Chrome Legion goons are hitting the block with suspiciously fresh military gear, and a slick developer wants the whole neighborhood condemned.",
         rest_of_the_story="Continental Brands VP Julian Mercer created a shell firm (Apex Civic Renewal) to engineer a gang war and power crisis on 4th Street so the City Council condemns the land at rock-bottom prices. Every Episode advances both Mercer's Condemnation Clock and the Crew's Neighborhood Solidarity Clock.",
@@ -1000,7 +1009,22 @@ def build_ashes_of_the_glen() -> AdventureProject:
         episodes=[ep1, ep2, ep3],
         locations=[loc_kettle, loc_substation],
         npcs=[npc_rosa, npc_mercer, npc_vex],
-        encounters=[],
+        encounters=[
+            Encounter(
+                id="enc_kettle_shakedown",
+                name="Shakedown at The Copper Kettle",
+                location_id="loc_kettle",
+                encounter_type="Ambush",
+                trigger="Red Chrome Legion thugs kick in the Copper Kettle shutters during Episode 1.",
+                environment_tactics="Overturned wooden booths (15 HP Thin Wood cover), reinforced bar counter (25 HP Thick Steel cover), Mama Rosa behind the taps with a Shotgun.",
+                reinforcements="Commander Vex arrives only if the Crew chases the supply van.",
+                non_combat_resolution="Intimidating Facedown or firing a warning burst above the flare forces the youngest thugs to bolt.",
+                units=[
+                    EncounterUnit(npc_id=None, name="Red Chrome Legion Thug", tier="Mook", quantity=4, role_in_fight="Breachers with Molotovs & Rifles"),
+                    EncounterUnit(npc_id="npc_vex", name="Commander Vex", tier="Mini-Boss", quantity=1, role_in_fight="Optional Episode 3 Boss"),
+                ],
+            )
+        ],
         net_architectures=[net_sub],
         factions=[fac_apex, fac_rcl, fac_block],
         clocks=[clk_condemn, clk_morale],
@@ -1015,10 +1039,25 @@ def build_ashes_of_the_glen() -> AdventureProject:
             sequel_hooks="Mercer's corporate boss decides to handle 4th Street 'personally'—or a grateful City Manager hires the Crew for a bigger district war.",
         ),
         pdf_options=PdfOptions(theme="official_red", cover_motif="circuit"),
+        live_session=LiveSessionState(
+            session_number=1,
+            session_title="Session 1: Blood on the Shutters",
+            in_game_time="2045-11-04 // 21:30 (Evening)",
+            weather="Blood-Red Smog Overcast",
+            active_episode_id="ep_ag_1",
+            active_beat_id="ag_e1_1",
+            active_location_id="loc_kettle",
+            crew=[
+                CrewMember(id="ag_pc1", handle="Brick", player_name="Player 1", role="Solo", role_rank=4, playstyle="Warrior", ref=8, body=8, will=6, move=6, emp=4, luck_max=5, luck_current=5, hp_max=45, hp_current=45, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=38, reputation=2, eurobucks=340, weapons_summary="Shotgun (5d6), Heavy Melee Pipe (3d6)", lifepath_note="Grew up above Mama Rosa's bar on 4th Street.", portrait_image="./img/portrait_solo.webp"),
+                CrewMember(id="ag_pc2", handle="Pulse", player_name="Player 2", role="Netrunner", role_rank=4, playstyle="Explorer", ref=6, body=5, will=7, move=6, emp=6, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=50, reputation=1, eurobucks=410, weapons_summary="Heavy Pistol (3d6), Cyberdeck", lifepath_note="Runs bootleg Data Pool nodes for the neighborhood.", portrait_image="./img/portrait_netrunner.webp"),
+                CrewMember(id="ag_pc3", handle="Vesper", player_name="Player 3", role="Media", role_rank=4, playstyle="Roleplayer", ref=6, body=5, will=6, move=6, emp=7, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=7, head_sp=7, body_sp_max=11, body_sp=11, humanity_max=70, humanity_current=64, reputation=3, eurobucks=620, weapons_summary="Very Heavy Pistol (4d6), Agent Cam Rig", lifepath_note="Investigating Apex Civic Renewal's zoning bribes.", portrait_image="./img/portrait_fixer.webp"),
+                CrewMember(id="ag_pc4", handle="Suture", player_name="Player 4", role="Medtech", role_rank=4, playstyle="Socializer", ref=6, body=6, will=6, move=6, emp=7, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=70, humanity_current=62, reputation=2, eurobucks=490, weapons_summary="Heavy SMG (3d6), Cryopump, Airhypo", lifepath_note="Assists Doc Patel in the Kettle's basement clinic.", portrait_image="./img/portrait_corp.webp"),
+            ],
+        ),
     )
 
 
 def ensure_seed_projects() -> None:
     if len(list_projects()) == 0:
-        save_project(build_redline_extraction())
         save_project(build_ashes_of_the_glen())
+        save_project(build_redline_extraction())

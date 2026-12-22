@@ -1,6 +1,7 @@
 // Current Game Manager ("RUN TABLE // LIVE SESSION COMMAND")
 // Syncs live with every Episode, Beat Chart, Clock, Faction, NPC, Encounter, NET Architecture, Location, and Handout in the active Adventure!
 
+import { HERO_ART, PORTRAIT_GALLERY, getDefaultPortrait, renderEkgSvg } from "./art_catalog.js";
 import { downloadTextFile } from "./book_compiler.js";
 import {
   d,
@@ -146,18 +147,26 @@ export function renderLiveSessionView(container) {
   const activeEp = (p.episodes || []).find((e) => e.id === ls.active_episode_id) || p.episodes?.[0] || null;
   const combatCount = (ls.combatants || []).length;
   const netLive = ls.net_run?.active ? "LIVE" : "";
+  const crewState = ls.response_countdown > 0 || (ls.crew || []).some((pc) => pc.hp_current <= 0)
+    ? "critical"
+    : (ls.crew || []).some((pc) => pc.hp_current < Math.ceil((pc.hp_max || 30) / 2))
+    ? "wounded"
+    : "healthy";
 
   container.innerHTML = `
-    <!-- PERSISTENT LIVE SESSION COMMAND HEADER -->
-    <div class="ls-command-strip">
-      <div class="ls-cmd-row">
+    <!-- PERSISTENT LIVE SESSION CYBERDECK COMMAND BANNER -->
+    <div class="hero-banner hero-green ls-command-strip" style="background-image:url('${HERO_ART.liveTable}');padding:14px 16px 10px 16px;">
+      <div class="ls-cmd-row" style="position:relative;z-index:2;">
         <div>
-          <div class="kicker">00 // CURRENT GAME MANAGER — SYNCED WITH "${escHtml(p.title.toUpperCase())}"</div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;">
-            <span class="badge badge-green">● LIVE TABLE</span>
-            <input type="text" id="ls-title" value="${escHtml(ls.session_title)}" style="width:210px;font-weight:800;padding:4px 8px;" />
-            <input type="text" id="ls-ig-time" value="${escHtml(ls.in_game_time)}" style="width:195px;font-family:var(--font-mono);font-size:11.5px;padding:4px 8px;" title="In-Game Night City Date & Time" />
-            <select id="ls-weather" style="width:180px;padding:4px 6px;font-size:12px;">
+          <div class="kicker" style="color:var(--green);">00 // CURRENT GAME MANAGER — SYNCED WITH "${escHtml(p.title.toUpperCase())}"</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <span class="badge badge-green" style="gap:6px;"><span class="pulse-dot"></span> LIVE TABLE</span>
+            <div title="Crew Biomonitor Telemetry (${crewState.toUpperCase()})" style="display:inline-flex;align-items:center;background:rgba(9,10,15,0.75);border:1px solid rgba(255,255,255,0.1);padding:1px 6px;border-radius:3px;">
+              ${renderEkgSvg(crewState)}
+            </div>
+            <input type="text" id="ls-title" value="${escHtml(ls.session_title)}" style="width:190px;font-weight:800;padding:4px 8px;" />
+            <input type="text" id="ls-ig-time" value="${escHtml(ls.in_game_time)}" style="width:190px;font-family:var(--font-mono);font-size:11.5px;padding:4px 8px;" title="In-Game Night City Date & Time" />
+            <select id="ls-weather" style="width:175px;padding:4px 6px;font-size:12px;">
               ${["Red-Tinted Acid Drizzle", "Blood-Red Smog Overcast", "Heavy Neon Downpour", "Smoggy Golden Heat", "Ash & Dust Storm", "Clear Midnight Haze"].map((w) => `<option ${ls.weather === w ? "selected" : ""}>${w}</option>`).join("")}
             </select>
           </div>
@@ -180,8 +189,43 @@ export function renderLiveSessionView(container) {
         </div>
       </div>
 
+      <!-- LIVE CREW VITALS TELEMETRY DOCK -->
+      <div class="crew-vitals-dock">
+        ${(ls.crew || []).length ? ls.crew.map((pc) => {
+          const ws = getWoundState(pc.hp_current, pc.hp_max);
+          const pct = Math.max(0, Math.min(100, Math.round((pc.hp_current / Math.max(1, pc.hp_max)) * 100)));
+          const chipCls = pc.hp_current <= 0 ? "critical" : pc.hp_current < Math.ceil((pc.hp_max || 30) / 2) ? "wounded" : "";
+          const av = pc.portrait_image || getDefaultPortrait(pc.role);
+          return `
+            <div class="vital-chip ${chipCls}" data-vital-jump="crew" style="cursor:pointer;" title="Click to open Crew Roster">
+              <img class="avatar-sm avatar-pc" src="${escHtml(av)}" alt="${escHtml(pc.handle)}" />
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <strong style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(pc.handle)}</strong>
+                  <span style="font-family:var(--font-mono);font-size:10px;color:${ws.color};font-weight:800;">${pc.hp_current}/${pc.hp_max}</span>
+                </div>
+                <div class="hp-bar-track" style="height:5px;margin:3px 0;"><div class="hp-bar-fill" style="width:${pct}%;background:${ws.color};"></div></div>
+                <div style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted);display:flex;justify-content:space-between;">
+                  <span>${escHtml(pc.role)} ${pc.role_rank}</span>
+                  <span>SP ${pc.body_sp} · LCK ${pc.luck_current}</span>
+                </div>
+              </div>
+            </div>`;
+        }).join("") : `
+          <div class="vital-chip" style="justify-content:space-between;grid-column:1/-1;">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);">
+              <strong style="color:var(--cyan);">BIOMONITOR STANDBY:</strong> No Edgerunner PCs linked to this table yet.
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-cyan btn-sm" id="ls-seed-crew">⚡ Load 4-PC Starter Crew</button>
+              <button class="btn btn-ghost btn-sm" data-vital-jump="crew">+ Open Crew Roster</button>
+            </div>
+          </div>
+        `}
+      </div>
+
       <!-- SUB-TAB BAR -->
-      <div class="ls-tabs">
+      <div class="ls-tabs" style="position:relative;z-index:2;">
         ${[
           ["runner", "🧭 Beat Runner", `${ls.completed_beat_ids.length}/${activeEp?.beat_chart?.nodes?.length || 0}`],
           ["firefight", "⚔ Firefight", combatCount ? `R${ls.combat_round} · ${combatCount}` : "0"],
@@ -248,6 +292,23 @@ export function renderLiveSessionView(container) {
       activeSubTab = btn.dataset.lsTab;
       rerender();
     });
+  });
+  container.querySelectorAll("[data-vital-jump]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      activeSubTab = chip.dataset.vitalJump;
+      rerender();
+    });
+  });
+  container.querySelector("#ls-seed-crew")?.addEventListener("click", () => {
+    ls.crew.push(
+      { id: uid("pc"), handle: "Kestrel", player_name: "Player 1", role: "Solo", role_rank: 4, playstyle: "Warrior", ref: 8, body: 7, will: 6, move: 6, emp: 4, luck_max: 5, luck_current: 5, hp_max: 45, hp_current: 45, head_sp_max: 11, head_sp: 11, body_sp_max: 11, body_sp: 11, humanity_max: 60, humanity_current: 42, reputation: 2, eurobucks: 500, session_ip: 0, weapons_summary: "Assault Rifle (5d6), Very Heavy Pistol (4d6)", lifepath_note: "", portrait_image: "./img/portrait_solo.webp", injuries: [] },
+      { id: uid("pc"), handle: "Zero-Day", player_name: "Player 2", role: "Netrunner", role_rank: 4, playstyle: "Explorer", ref: 6, body: 5, will: 7, move: 6, emp: 6, luck_max: 6, luck_current: 6, hp_max: 40, hp_current: 40, head_sp_max: 11, head_sp: 11, body_sp_max: 11, body_sp: 11, humanity_max: 60, humanity_current: 48, reputation: 1, eurobucks: 400, session_ip: 0, weapons_summary: "Heavy Pistol (3d6), Cyberdeck", lifepath_note: "", portrait_image: "./img/portrait_netrunner.webp", injuries: [] },
+      { id: uid("pc"), handle: "Spanner", player_name: "Player 3", role: "Tech", role_rank: 4, playstyle: "Socializer", ref: 6, body: 6, will: 6, move: 5, emp: 6, luck_max: 6, luck_current: 6, hp_max: 40, hp_current: 40, head_sp_max: 11, head_sp: 11, body_sp_max: 11, body_sp: 11, humanity_max: 60, humanity_current: 50, reputation: 1, eurobucks: 550, session_ip: 0, weapons_summary: "Shotgun (5d6), Techtool", lifepath_note: "", portrait_image: "./img/portrait_corp.webp", injuries: [] },
+      { id: uid("pc"), handle: "Silk", player_name: "Player 4", role: "Fixer", role_rank: 4, playstyle: "Roleplayer", ref: 6, body: 5, will: 6, move: 6, emp: 8, luck_max: 7, luck_current: 7, hp_max: 40, hp_current: 40, head_sp_max: 7, head_sp: 7, body_sp_max: 11, body_sp: 11, humanity_max: 80, humanity_current: 72, reputation: 3, eurobucks: 900, session_ip: 0, weapons_summary: "Excellent Heavy Pistol (3d6, +1 Atk)", lifepath_note: "", portrait_image: "./img/portrait_fixer.webp", injuries: [] },
+    );
+    toast("Loaded 4-PC Starter Edgerunner Crew into Biomonitor!", "ok");
+    store.markDirty();
+    rerender();
   });
 
   const subHost = container.querySelector("#ls-subview");
@@ -612,15 +673,35 @@ function renderCrewRosterTab(host, p, srd, rerender) {
       ${ls.crew.map((pc, idx) => {
         const ws = getWoundState(pc.hp_current, pc.hp_max);
         const cyberWarn = pc.humanity_current <= 10;
+        const av = pc.portrait_image || getDefaultPortrait(pc.role);
+        const humPct = Math.max(0, Math.min(100, Math.round((pc.humanity_current / Math.max(1, pc.humanity_max || 60)) * 100)));
         return `
           <div class="panel" style="border-top:3px solid var(--cyan);" data-pc-idx="${idx}">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <input type="text" data-pk="handle" value="${escHtml(pc.handle)}" style="width:140px;font-weight:900;" />
-                <span class="badge ${ws.badge}">${ws.state}</span>
-                ${cyberWarn ? `<span class="badge badge-red">⚠ CYBERPSYCHOSIS EDGE</span>` : ""}
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <img class="avatar-md avatar-pc" src="${escHtml(av)}" alt="${escHtml(pc.handle)}" />
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <input type="text" data-pk="handle" value="${escHtml(pc.handle)}" style="width:136px;font-weight:900;" />
+                    <span class="badge ${ws.badge}">${ws.state}</span>
+                    ${cyberWarn ? `<span class="badge badge-red">⚠ CYBERPSYCHOSIS EDGE</span>` : ""}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+                    <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted);">HUM ${pc.humanity_current}/${pc.humanity_max}</span>
+                    <div class="hum-track" style="width:120px;margin:0;"><div class="hum-fill" style="width:${humPct}%;"></div></div>
+                    <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--cyan);">EMP ${Math.floor((pc.humanity_current || 0) / 10)}</span>
+                  </div>
+                </div>
               </div>
               <button class="btn btn-danger btn-sm" data-pc-del="${idx}">✕</button>
+            </div>
+
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">
+              <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted);text-transform:uppercase;">Portrait:</span>
+              ${PORTRAIT_GALLERY.map((art) => `
+                <button type="button" class="art-pick-card ${av === art.url ? "active" : ""}" data-pc-art="${escHtml(art.url)}" style="width:44px;" title="${escHtml(art.label)}">
+                  <img src="${escHtml(art.url)}" alt="${escHtml(art.label)}" style="height:34px;" />
+                </button>`).join("")}
             </div>
 
             <div class="grid-4" style="gap:6px;margin-bottom:8px;">
@@ -648,7 +729,7 @@ function renderCrewRosterTab(host, p, srd, rerender) {
               <div class="field" style="margin:0;"><label>LUCK (Cur / Max)</label>
                 <div style="display:flex;gap:4px;"><input type="number" data-pkn="luck_current" value="${pc.luck_current}" /><input type="number" data-pkn="luck_max" value="${pc.luck_max}" /></div>
               </div>
-              <div class="field" style="margin:0;"><label>Humanity (Cur / Max)</label>
+              <div class="field" style="margin:0;"><label>Humanity (Cur/Max)</label>
                 <div style="display:flex;gap:4px;"><input type="number" data-pkn="humanity_current" value="${pc.humanity_current}" /><input type="number" data-pkn="humanity_max" value="${pc.humanity_max}" /></div>
               </div>
             </div>
@@ -676,7 +757,7 @@ function renderCrewRosterTab(host, p, srd, rerender) {
       playstyle: "Warrior", ref: 7, body: 6, will: 6, move: 6, emp: 6, luck_max: 6, luck_current: 6,
       hp_max: hp, hp_current: hp, head_sp_max: 11, head_sp: 11, body_sp_max: 11, body_sp: 11,
       humanity_max: 60, humanity_current: 45, reputation: 1, eurobucks: 500, session_ip: 0,
-      weapons_summary: "Very Heavy Pistol (4d6)", lifepath_note: "", injuries: [],
+      weapons_summary: "Very Heavy Pistol (4d6)", lifepath_note: "", portrait_image: getDefaultPortrait("Solo"), injuries: [],
     });
     store.markDirty();
     rerender();
@@ -705,6 +786,13 @@ function renderCrewRosterTab(host, p, srd, rerender) {
     });
     card.querySelectorAll("[data-pkn]").forEach((el) => {
       el.addEventListener("input", () => { pc[el.dataset.pkn] = parseInt(el.value, 10) || 0; store.markDirty(); });
+    });
+    card.querySelectorAll("[data-pc-art]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pc.portrait_image = btn.dataset.pcArt;
+        store.markDirty();
+        rerender();
+      });
     });
     card.querySelector("[data-pc-del]")?.addEventListener("click", () => {
       ls.crew.splice(parseInt(card.dataset.pcIdx, 10), 1);

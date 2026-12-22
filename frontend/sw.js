@@ -2,13 +2,14 @@
 // - Cache-First + Background Revalidate for static app shell & SRD data (0ms offline launch on iOS/Android!)
 // - ALWAYS bypasses /api/, /assets/, and /exports/ so PC Python Server mode stays 100% live.
 
-const CACHE_NAME = "cpr-adventurenator-v3";
+const CACHE_NAME = "cpr-adventurenator-v4";
 const PRECACHE_URLS = [
   "./index.html",
   "./manifest.json",
   "./css/studio.css",
   "./js/api.js",
   "./js/app.js",
+  "./js/art_catalog.js",
   "./js/beat_chart.js",
   "./js/book_compiler.js",
   "./js/editors.js",
@@ -21,6 +22,17 @@ const PRECACHE_URLS = [
   "./js/world_editors.js",
   "./data/srd_bundle.json",
   "./data/seed_projects.json",
+  "./img/hero_nightcity.webp",
+  "./img/hero_live_table.webp",
+  "./img/hero_firefight.webp",
+  "./img/hero_netrun.webp",
+  "./img/cover_redline.webp",
+  "./img/cover_glen.webp",
+  "./img/cover_badlands.webp",
+  "./img/portrait_solo.webp",
+  "./img/portrait_netrunner.webp",
+  "./img/portrait_fixer.webp",
+  "./img/portrait_corp.webp",
   "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

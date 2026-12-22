@@ -56,6 +56,7 @@ def list_projects() -> List[Dict]:
                 "subtitle": raw.get("subtitle", ""),
                 "author": raw.get("author", ""),
                 "adventure_format": raw.get("adventure_format", "oneshot_screamsheet"),
+                "cover_image": raw.get("cover_image", ""),
                 "genre_tags": raw.get("genre_tags", []),
                 "primary_district": raw.get("primary_district", ""),
                 "episode_count": len(raw.get("episodes", [])),
