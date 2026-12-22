@@ -5,6 +5,7 @@ import { renderBeatChartView } from "./beat_chart.js";
 import { renderFactionsView, renderManuscriptView, renderOverviewView, renderRewardsView } from "./editors.js";
 import { renderPdfStudioView } from "./pdf_studio.js";
 import { initReferenceDrawer } from "./reference_drawer.js";
+import { renderLiveSessionView } from "./session_manager.js";
 import { escHtml, store, toast } from "./state.js";
 import { renderEncountersView, renderHandoutsView, renderLocationsView, renderNpcsView, renderNetView } from "./world_editors.js";
 
@@ -33,6 +34,7 @@ function updateHeaderAndCounts() {
   document.getElementById("runtime-badge").textContent = `~${(totalMins / 60).toFixed(1)} HRS`;
 
   const setCnt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+  setCnt("cnt-live", `S${p.live_session?.session_number || 1}`);
   setCnt("cnt-factions", (p.factions?.length || 0) + (p.clocks?.length || 0));
   setCnt("cnt-beats", totalBeats + (p.campaign_beat_chart?.nodes?.length || 0));
   setCnt("cnt-episodes", p.episodes?.length || 0);
@@ -56,6 +58,7 @@ function renderActiveView() {
   }
 
   switch (store.activeView) {
+    case "live": renderLiveSessionView(ws); break;
     case "overview": renderOverviewView(ws); break;
     case "factions": renderFactionsView(ws); break;
     case "beatchart": renderBeatChartView(ws); break;
@@ -249,6 +252,11 @@ async function boot() {
   });
 
   document.getElementById("btn-save")?.addEventListener("click", () => store.saveNow(true));
+  document.getElementById("btn-run-table")?.addEventListener("click", () => {
+    store.activeView = "live";
+    closeMobileMenu();
+    renderActiveView();
+  });
   document.getElementById("btn-quick-pdf")?.addEventListener("click", () => {
     store.activeView = "pdf";
     closeMobileMenu();

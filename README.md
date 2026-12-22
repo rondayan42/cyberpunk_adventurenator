@@ -41,6 +41,14 @@ Two complete sample projects are pre-loaded in both PC and Phone modes so you ca
 
 ## What's Included in the Studio
 
+0. **00 // Current Game Manager (`▶ Run Table` — Live Session Suite)**: Syncs live with every Episode, Beat Chart, Clock, Faction, NPC, Encounter, NET Architecture, Location, and Handout in your active adventure:
+   - **Beat Runner & Story Cockpit**: Track active/completed/skipped beats, follow clickable **outgoing branch arrows** from your Beat Chart, check off discovered clues, tick Countdown Clocks live, and 1-click launch linked Encounters, NET Architectures, or Fullscreen Player Handouts.
+   - **Friday Night Firefight Combat & Initiative Tracker**: 1-click spawn entire Adventure Encounters, Cast NPCs, Crew PCs, or Corebook Mooks with automatic `REF + 1d10` Initiative (exploding 10s / imploding 1s). Exact Corebook Armor SP subtraction & ablation (Body, Melee Half-SP, Aimed Head ×2/×3, AP −2 SP, Direct), automatic Wound States (`−2` Seriously / `−4` Mortally Wounded), **2d6 Body & Head Critical Injury** roller (+5 direct HP & Base Death Save penalty), Death Save roller + Stabilize, Weapon Ammo/Damage Dice roller (auto-detecting 2+ sixes Crit!), Status chips, and **Cover HP & Vehicle SDP** tracker.
+   - **Persistent Crew Roster**: Track PC HP, Head/Body SP, LUCK (refresh per session), Humanity (with Cyberpsychosis edge warning), Reputation, Eurobucks, Playstyle IP, and Lifepath hooks—with 1-click sync to combat.
+   - **Live NET Run Console**: Jack into any Adventure NET Architecture floor-by-floor, track Interface NET Actions, Cracked Passwords, Seized Control Nodes, Extracted Files, **Black ICE REZ bars** (Speed/Attack/Sword rollers), and **Demon REZ/Actions**.
+   - **Cyberpunk RED Dice & Rules Toolbox**: Exploding 1d10 Skill Check roller, Damage & Crit roller, Interactive Ranged Weapon DV calculator, Facedown resolver, Street Encounter roller, and 7-Day Role Hustle roller.
+   - **Live Table Props, Locations & Factions**: Full-screen spoiler-free Player Handout presenter, Active Location tactical card + `1d10` Police/Corp Response countdown timer, and live-synced Faction attitudes.
+   - **Auto-Timestamped Session Log, Loot Ledger & Recap Export**: Automatic log of combat, beats, clues, rolls, and clocks + 1-click Markdown Session Recap export & **Next Session** roll-over.
 1. **01 // Overview & Mission Brief**: Scope/Format selector (One-Shot, Multi-Session, Mini-Campaign, Full Campaign, District Sandbox), Night City Zone & District presets, Player Pitch, *The Rest of the Story* (GM Secret Truth), Hub & Campaign Frame, Mood & Atmosphere notes, Lifepath Hooks, all 10 Role Spotlights, and custom Cover upload.
 2. **02 // Factions & Ticking Clocks**: Web of Power faction tracker (with 1-click Corebook Gang import) + interactive clickable SVG Countdown/Progress Clocks (4/6/8/10 segments).
 3. **03 // Interactive Beat Chart Flowchart Editor**:

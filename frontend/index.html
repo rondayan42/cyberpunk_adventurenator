@@ -33,6 +33,7 @@
         <span id="mode-badge" class="badge badge-green hide-sm" title="Running Mode">PC SERVER</span>
         <span id="save-status" class="save-pill saved">● SAVED</span>
         <button id="btn-save" class="btn btn-ghost btn-sm hide-sm" title="Save Now (Ctrl+S)">Save</button>
+        <button id="btn-run-table" class="btn btn-green btn-sm hide-sm" title="Open Live Current Game Manager">▶ Run Table</button>
         <button id="btn-ref-drawer" class="btn btn-cyan btn-sm" title="Corebook GM Screen & Generators">GM Screen</button>
         <button id="btn-quick-pdf" class="btn btn-primary btn-sm" title="Open PDF Maker & Export">PDF</button>
       </div>
@@ -45,6 +46,11 @@
 
       <!-- LEFT SIDEBAR -->
       <aside id="sidebar" class="sidebar">
+        <div class="nav-group">
+          <div class="nav-group-label">00 // LIVE SESSION</div>
+          <button class="nav-item nav-live" data-view="live"><span class="nav-ico">▶</span><span>Current Game Manager</span><span class="nav-count" id="cnt-live">S1</span></button>
+        </div>
+
         <div class="nav-group">
           <div class="nav-group-label">01 // CONCEPT</div>
           <button class="nav-item active" data-view="overview"><span class="nav-ico">◈</span><span>Overview &amp; Brief</span></button>

@@ -772,6 +772,141 @@ PLAYSTYLE_IP_TABLE: List[Dict[str, Any]] = [
 ]
 
 # ---------------------------------------------------------------------------
+# Official Corebook Critical Injuries, Cover HP, Vehicles & Hustles (p. 182-190, 382-385)
+# ---------------------------------------------------------------------------
+
+CRITICAL_INJURIES_BODY: Dict[int, Dict[str, Any]] = {
+    2: {"name": "Dismembered Arm", "effect": "Arm is gone; drop held items immediately. +1 Base Death Save Penalty.", "quick_fix": "N/A", "treatment": "Surgery DV17", "death_save_mod": 1},
+    3: {"name": "Dismembered Hand", "effect": "Hand is gone; drop held items immediately. +1 Base Death Save Penalty.", "quick_fix": "N/A", "treatment": "Surgery DV17", "death_save_mod": 1},
+    4: {"name": "Collapsed Lung", "effect": "-2 to MOVE (min 1). +1 Base Death Save Penalty.", "quick_fix": "Paramedic DV15", "treatment": "Surgery DV15", "death_save_mod": 1},
+    5: {"name": "Broken Ribs", "effect": "At end of every Turn moving >4m on foot, re-suffer 5 Bonus Damage direct to HP.", "quick_fix": "Paramedic DV13", "treatment": "Paramedic DV15 / Surgery DV13", "death_save_mod": 0},
+    6: {"name": "Broken Arm", "effect": "Arm cannot be used; drop held items immediately.", "quick_fix": "Paramedic DV13", "treatment": "Paramedic DV15 / Surgery DV13", "death_save_mod": 0},
+    7: {"name": "Foreign Object", "effect": "At end of every Turn moving >4m on foot, re-suffer 5 Bonus Damage direct to HP.", "quick_fix": "First Aid / Paramedic DV13", "treatment": "Quick Fix removes permanently", "death_save_mod": 0},
+    8: {"name": "Broken Leg", "effect": "-4 to MOVE (min 1).", "quick_fix": "Paramedic DV13", "treatment": "Paramedic DV15 / Surgery DV13", "death_save_mod": 0},
+    9: {"name": "Torn Muscle", "effect": "-2 to Melee Attacks.", "quick_fix": "First Aid / Paramedic DV13", "treatment": "Quick Fix removes permanently", "death_save_mod": 0},
+    10: {"name": "Spinal Injury", "effect": "Next Turn cannot take an Action (Move Action only). +1 Base Death Save Penalty.", "quick_fix": "Paramedic DV15", "treatment": "Surgery DV15", "death_save_mod": 1},
+    11: {"name": "Crushed Fingers", "effect": "-4 to all Actions involving that hand.", "quick_fix": "Paramedic DV13", "treatment": "Surgery DV15", "death_save_mod": 0},
+    12: {"name": "Dismembered Leg", "effect": "Leg is gone. -6 MOVE (min 1), cannot dodge attacks. +1 Base Death Save Penalty.", "quick_fix": "N/A", "treatment": "Surgery DV17", "death_save_mod": 1},
+}
+
+CRITICAL_INJURIES_HEAD: Dict[int, Dict[str, Any]] = {
+    2: {"name": "Lost Eye", "effect": "Eye is gone. -4 Ranged Attacks & Vision Perception. +1 Base Death Save Penalty.", "quick_fix": "N/A", "treatment": "Surgery DV17", "death_save_mod": 1},
+    3: {"name": "Brain Injury", "effect": "-2 to ALL Actions. +1 Base Death Save Penalty.", "quick_fix": "N/A", "treatment": "Surgery DV17", "death_save_mod": 1},
+    4: {"name": "Damaged Eye", "effect": "-2 Ranged Attacks & Vision Perception.", "quick_fix": "Paramedic DV15", "treatment": "Surgery DV13", "death_save_mod": 0},
+    5: {"name": "Concussion", "effect": "-2 to ALL Actions.", "quick_fix": "First Aid / Paramedic DV13", "treatment": "Quick Fix removes permanently", "death_save_mod": 0},
+    6: {"name": "Broken Jaw", "effect": "-4 to all Actions involving speech.", "quick_fix": "Paramedic DV13", "treatment": "Paramedic / Surgery DV13", "death_save_mod": 0},
+    7: {"name": "Foreign Object (Head)", "effect": "At end of every Turn moving >4m on foot, re-suffer 5 Bonus Damage direct to HP.", "quick_fix": "First Aid / Paramedic DV13", "treatment": "Quick Fix removes permanently", "death_save_mod": 0},
+    8: {"name": "Whiplash", "effect": "+1 Base Death Save Penalty.", "quick_fix": "Paramedic DV13", "treatment": "Paramedic / Surgery DV13", "death_save_mod": 1},
+    9: {"name": "Cracked Skull", "effect": "Aimed Head shots multiply penetrating damage by ×3 instead of ×2. +1 Base Death Save Penalty.", "quick_fix": "Paramedic DV15", "treatment": "Paramedic / Surgery DV15", "death_save_mod": 1},
+    10: {"name": "Damaged Ear", "effect": "Moving >4m on foot loses next Turn's Move Action. -2 Hearing Perception.", "quick_fix": "Paramedic DV13", "treatment": "Surgery DV13", "death_save_mod": 0},
+    11: {"name": "Crushed Windpipe", "effect": "Cannot speak. +1 Base Death Save Penalty.", "quick_fix": "N/A", "treatment": "Surgery DV15", "death_save_mod": 1},
+    12: {"name": "Lost Ear", "effect": "Ear is gone. Moving >4m loses next Move Action. -4 Hearing Perception. +1 Base Death Save Penalty.", "quick_fix": "N/A", "treatment": "Surgery DV17", "death_save_mod": 1},
+}
+
+COVER_HP_TABLE: List[Dict[str, Any]] = [
+    {"material": "Steel (Container / Armored Door)", "thick": 50, "thin": 25},
+    {"material": "Stone / Masonry", "thick": 40, "thin": 20},
+    {"material": "Bulletproof Glass", "thick": 30, "thin": 15},
+    {"material": "Concrete (DataTerm / Pillar / Jersey Barrier)", "thick": 25, "thin": 10},
+    {"material": "Wood (Heavy Table / Door)", "thick": 20, "thin": 5},
+    {"material": "Plaster / Foam / Plastic", "thick": 15, "thin": 0},
+    {"material": "Bulletproof Shield", "thick": 10, "thin": 10},
+]
+
+VEHICLES_CATALOG: List[Dict[str, Any]] = [
+    {"name": "Roadbike", "sdp": 35, "seats": 2, "move": 20, "mph": "100 MPH"},
+    {"name": "Superbike", "sdp": 35, "seats": 2, "move": 60, "mph": "300 MPH"},
+    {"name": "Compact Groundcar", "sdp": 50, "seats": 4, "move": 20, "mph": "100 MPH"},
+    {"name": "High Performance Groundcar", "sdp": 50, "seats": 4, "move": 40, "mph": "200 MPH"},
+    {"name": "Armored Van / Nomad Rig", "sdp": 70, "seats": 6, "move": 20, "mph": "100 MPH"},
+    {"name": "Speedboat / Nomad Skiff", "sdp": 50, "seats": 4, "move": 20, "mph": "60 MPH"},
+    {"name": "AV-4 Urban Assault / Trauma", "sdp": 100, "seats": 6, "move": 40, "mph": "200 MPH"},
+]
+
+ROLE_HUSTLES: Dict[str, List[Dict[str, Any]]] = {
+    "Rockerboy": [
+        {"text": "Played a small local gig.", "eb": [200, 300, 600]},
+        {"text": "No gigs or jobs to be had this week.", "eb": [0, 100, 300]},
+        {"text": "Played a big gig for a rich Corporate or Local Personality.", "eb": [300, 500, 800]},
+        {"text": "Got royalties from your most recent Data Pool download.", "eb": [300, 500, 800]},
+        {"text": "Opening act for a Big-Name group.", "eb": [300, 500, 800]},
+        {"text": "Personal appearance netted a large fee.", "eb": [200, 300, 600]},
+    ],
+    "Solo": [
+        {"text": "Bodyguard work, low-end client.", "eb": [100, 200, 500]},
+        {"text": "Bodyguard work, high-end client.", "eb": [200, 300, 600]},
+        {"text": "Difficult hit or extraction.", "eb": [200, 300, 600]},
+        {"text": "Hired out as muscle to a Fixer, Corp, or Gang.", "eb": [100, 200, 500]},
+        {"text": "Attracted undue attention, had to lay low.", "eb": [0, 100, 300]},
+        {"text": "Basic enforcer or hitman work for a local Corp.", "eb": [100, 200, 500]},
+    ],
+    "Netrunner": [
+        {"text": "Cracked a small system and sold the data.", "eb": [100, 200, 500]},
+        {"text": "Cracked a major Corporate system and sold the data.", "eb": [200, 300, 600]},
+        {"text": "Got sidetracked and didn't hack anything this week.", "eb": [0, 100, 300]},
+        {"text": "Found a valuable data cache in an abandoned system.", "eb": [200, 300, 600]},
+        {"text": "Brought down a major system with ransomware and got paid off.", "eb": [200, 300, 600]},
+        {"text": "Sabotaged a major system for a faceless client.", "eb": [200, 300, 600]},
+    ],
+    "Tech": [
+        {"text": "No jobs this week.", "eb": [0, 100, 300]},
+        {"text": "Rebuilt tech scavenged in the Combat Zone.", "eb": [100, 200, 500]},
+        {"text": "Helped a client break in or installed security systems.", "eb": [200, 300, 600]},
+        {"text": "Modified or repaired cybertech.", "eb": [100, 200, 500]},
+        {"text": "Modified or repaired weapons.", "eb": [100, 200, 500]},
+        {"text": "Sabotaged something for a client.", "eb": [100, 200, 500]},
+    ],
+    "Medtech": [
+        {"text": "Patched up someone after a firefight.", "eb": [100, 200, 500]},
+        {"text": "Sold cyberware from a 'failed' medical case.", "eb": [200, 300, 600]},
+        {"text": "Helped Trauma Team on overloaded backup work.", "eb": [100, 200, 500]},
+        {"text": "Minor free clinic work for locals (goodwill, no cash).", "eb": [0, 100, 300]},
+        {"text": "Major medical procedure for a well-heeled client.", "eb": [200, 300, 600]},
+        {"text": "Designed and delivered medicines or street drugs.", "eb": [100, 200, 500]},
+    ],
+    "Media": [
+        {"text": "Wrote an exposé on a major topic, made a big sale.", "eb": [300, 500, 800]},
+        {"text": "Wrote a popular puff piece for notice and cash.", "eb": [200, 300, 600]},
+        {"text": "Boring ad copywriting to pay the bills.", "eb": [100, 200, 500]},
+        {"text": "Exposed a big story—made cash and a few enemies.", "eb": [200, 300, 600]},
+        {"text": "No good stories or leads this week.", "eb": [0, 100, 300]},
+        {"text": "Blew the lid off a major citywide conspiracy.", "eb": [300, 500, 800]},
+    ],
+    "Lawman": [
+        {"text": "Made a few minor busts, business as usual.", "eb": [100, 200, 500]},
+        {"text": "Got a reward from a grateful citizen (or was it a bribe?).", "eb": [200, 300, 600]},
+        {"text": "Bust went bad; damages came out of your salary.", "eb": [0, 100, 300]},
+        {"text": "Quiet week; collected a regular paycheck.", "eb": [100, 200, 500]},
+        {"text": "Major drug or smuggling bust—bonus from the boss.", "eb": [200, 300, 600]},
+        {"text": "Took down a big gang—civil seizure bonus.", "eb": [200, 300, 600]},
+    ],
+    "Exec": [
+        {"text": "Landed a moderate success on a project; reward bonus.", "eb": [300, 500, 800]},
+        {"text": "Corporate was unimpressed; lost a bonus.", "eb": [0, 100, 300]},
+        {"text": "Collected a standard corporate paycheck.", "eb": [200, 300, 600]},
+        {"text": "Got dirt on a rival and leveraged a bonus.", "eb": [300, 500, 800]},
+        {"text": "Major project triumph—bonus from Head Office.", "eb": [300, 500, 800]},
+        {"text": "Eliminated a rival project threat and claimed their funding.", "eb": [200, 300, 600]},
+    ],
+    "Fixer": [
+        {"text": "Sold a Media hot info for a good bribe.", "eb": [200, 300, 600]},
+        {"text": "Booked a Rockerboy gig for your 12% cut.", "eb": [200, 300, 600]},
+        {"text": "Located a scarce item for a client and took a cut.", "eb": [200, 300, 600]},
+        {"text": "Deal went south; lay low until it blows over.", "eb": [0, 100, 300]},
+        {"text": "Brokered a profitable job for a Solo or Netrunner.", "eb": [200, 300, 600]},
+        {"text": "Smuggled in a rare, illegal, or hard-to-get item.", "eb": [300, 500, 800]},
+    ],
+    "Nomad": [
+        {"text": "Made a legit cargo shipment.", "eb": [100, 200, 500]},
+        {"text": "Protected a convoy shipment.", "eb": [100, 200, 500]},
+        {"text": "Smuggled small contraband.", "eb": [100, 200, 500]},
+        {"text": "Smuggled a huge high-risk shipment.", "eb": [200, 300, 600]},
+        {"text": "Delivered a VIP client safely across the Badlands.", "eb": [100, 200, 500]},
+        {"text": "Couldn't find work on the road this week.", "eb": [0, 100, 300]},
+    ],
+}
+
+# ---------------------------------------------------------------------------
 # Adventure & Beat Chart Templates (All Adventure Types!)
 # ---------------------------------------------------------------------------
 
@@ -1025,4 +1160,9 @@ def get_full_reference_bundle() -> Dict[str, Any]:
         "playstyle_ip": PLAYSTYLE_IP_TABLE,
         "adventure_templates": ADVENTURE_TEMPLATES,
         "street_encounters": _RAND_STREET_ENCOUNTERS,
+        "critical_injuries_body": CRITICAL_INJURIES_BODY,
+        "critical_injuries_head": CRITICAL_INJURIES_HEAD,
+        "cover_hp_table": COVER_HP_TABLE,
+        "vehicles_catalog": VEHICLES_CATALOG,
+        "role_hustles": ROLE_HUSTLES,
     }

@@ -5,8 +5,8 @@
     "subtitle": "A High-Stakes Night City Extraction Gig for Cyberpunk RED",
     "author": "Night City Studio Sample",
     "version": "v1.0",
-    "created_at": "2026-12-22T10:03:04.948892+00:00",
-    "updated_at": "2026-12-22T10:03:04.948905+00:00",
+    "created_at": "2026-12-22T12:33:46.950309+00:00",
+    "updated_at": "2026-12-22T12:33:46.950320+00:00",
     "adventure_format": "oneshot_screamsheet",
     "genre_tags": [
       "Extraction",
@@ -109,7 +109,7 @@
               ],
               "skill_checks": [
                 {
-                  "id": "chk_54fad928",
+                  "id": "chk_87d2080c",
                   "skill": "Perception",
                   "dv": 15,
                   "context": "Scanning the wet street outside Kuroi's",
@@ -117,7 +117,7 @@
                   "failure_text": "Maelstrom tags the Crew's car; tick Maelstrom Intercept Clock +1."
                 },
                 {
-                  "id": "chk_2d689f73",
+                  "id": "chk_1efb931e",
                   "skill": "Human Perception",
                   "dv": 13,
                   "context": "Reading Vance's poker face",
@@ -125,7 +125,7 @@
                   "failure_text": "Vance seems cool and unreadable."
                 },
                 {
-                  "id": "chk_bc7868f3",
+                  "id": "chk_f8bd286f",
                   "skill": "Trading",
                   "dv": 15,
                   "context": "Negotiating hazard pay or gear",
@@ -170,7 +170,7 @@
               ],
               "skill_checks": [
                 {
-                  "id": "chk_ce73c9ec",
+                  "id": "chk_6a3fba69",
                   "skill": "Stealth",
                   "dv": 13,
                   "context": "Scouting the perimeter unseen",
@@ -178,7 +178,7 @@
                   "failure_text": "Loading dock guard notices movement; Lockdown Clock +1."
                 },
                 {
-                  "id": "chk_fd4fe470",
+                  "id": "chk_0efd07e6",
                   "skill": "Electronics/Security Tech",
                   "dv": 15,
                   "context": "Inspecting exterior lock & camera sweep",
@@ -186,7 +186,7 @@
                   "failure_text": "Static noise—can't bypass remotely without a Netrun."
                 },
                 {
-                  "id": "chk_c930bc7a",
+                  "id": "chk_e01da6c4",
                   "skill": "Streetwise",
                   "dv": 13,
                   "context": "Asking Kabuki locals about BioDyne",
@@ -227,7 +227,7 @@
               ],
               "skill_checks": [
                 {
-                  "id": "chk_9159da2b",
+                  "id": "chk_d11e63ce",
                   "skill": "Perception",
                   "dv": 15,
                   "context": "Hearing the throttles before bikes enter alley",
@@ -235,7 +235,7 @@
                   "failure_text": "Iron-Jacks get 1 free opening ambush attack."
                 },
                 {
-                  "id": "chk_a80d529a",
+                  "id": "chk_aafd043c",
                   "skill": "Interrogation",
                   "dv": 13,
                   "context": "Questioning a captured ganger",
@@ -275,7 +275,7 @@
               ],
               "skill_checks": [
                 {
-                  "id": "chk_715d907f",
+                  "id": "chk_c27e6d20",
                   "skill": "Pick Lock",
                   "dv": 15,
                   "context": "Bypassing Cryo-Ward emergency bulkhead",
@@ -283,7 +283,7 @@
                   "failure_text": "Magnetic lock sparks; Lockdown Clock +1."
                 },
                 {
-                  "id": "chk_2d10ba0b",
+                  "id": "chk_3c0a6ecd",
                   "skill": "Acting",
                   "dv": 15,
                   "context": "Bluffing Corp-Sec in stolen badges",
@@ -329,7 +329,7 @@
               ],
               "skill_checks": [
                 {
-                  "id": "chk_19dfb25b",
+                  "id": "chk_29860a38",
                   "skill": "Cybertech",
                   "dv": 15,
                   "context": "Scanning Dr. Chen for corp trackers",
@@ -337,7 +337,7 @@
                   "failure_text": "Tracker stays active—BioDyne traces them toward Pier 9."
                 },
                 {
-                  "id": "chk_a1cb0212",
+                  "id": "chk_fd7f1825",
                   "skill": "Persuasion",
                   "dv": 15,
                   "context": "Convincing Chen to move immediately",
@@ -379,7 +379,7 @@
               ],
               "skill_checks": [
                 {
-                  "id": "chk_abfbd822",
+                  "id": "chk_754117d2",
                   "skill": "Drive Land Vehicle",
                   "dv": 15,
                   "context": "Power-sliding through flooded Kabuki underpass",
@@ -415,7 +415,7 @@
               ],
               "skill_checks": [
                 {
-                  "id": "chk_433afb15",
+                  "id": "chk_5c9b50a9",
                   "skill": "Electronics/Security Tech",
                   "dv": 13,
                   "context": "Triggering the overhead crane electromagnet",
@@ -423,7 +423,7 @@
                   "failure_text": "Rusted breaker sparks—takes 1 extra action to re-prime."
                 },
                 {
-                  "id": "chk_5e608391",
+                  "id": "chk_8b157f3d",
                   "skill": "Athletics",
                   "dv": 13,
                   "context": "Leaping onto the pulling-away Nomad skiff under fire",
@@ -1389,7 +1389,7 @@
       "fixer_cut_notes": "Vance already factored his 15% agency cut into the client fee—the 1,000eb per head is clean net pay.",
       "loot_items": [
         {
-          "id": "loot_52e6163c",
+          "id": "loot_f761a692",
           "name": "Sgt. Rourke's Standard Assault Rifle",
           "category": "Weapon",
           "price_category": "Expensive (500eb)",
@@ -1397,7 +1397,7 @@
           "notes": "25-round mag, reliable corp issue"
         },
         {
-          "id": "loot_4f9363d3",
+          "id": "loot_cc1088b3",
           "name": "Razor-Jaw's Excellent Cyber-Cleaver",
           "category": "Weapon",
           "price_category": "Expensive (500eb)",
@@ -1405,7 +1405,7 @@
           "notes": "Heavy Melee 3d6, +1 Attack"
         },
         {
-          "id": "loot_de36e6e8",
+          "id": "loot_a1f8feb6",
           "name": "Project Orchid Weaponization Data Shard",
           "category": "Data / Intel",
           "price_category": "Very Expensive (1,000eb)",
@@ -1413,7 +1413,7 @@
           "notes": "Valuable to Medias (Bes Isis / Fiona Hayes) or rival Corps"
         },
         {
-          "id": "loot_871c1fc9",
+          "id": "loot_75878819",
           "name": "BioDyne Master RFID Keycard",
           "category": "Gear",
           "price_category": "Premium (100eb)",
@@ -1452,6 +1452,164 @@
       "include_gm_reference_appendix": false,
       "cover_motif": "skyline"
     },
+    "live_session": {
+      "session_number": 1,
+      "session_title": "Session 1: Redline Extraction",
+      "in_game_time": "2045-10-19 // 22:55 (Night)",
+      "weather": "Red-Tinted Acid Drizzle",
+      "elapsed_seconds": 0,
+      "active_episode_id": "ep_redline",
+      "active_beat_id": "beat_1",
+      "active_location_id": "loc_noodle",
+      "completed_beat_ids": [],
+      "skipped_beat_ids": [],
+      "discovered_clues": [],
+      "given_handout_ids": [],
+      "response_countdown": 0,
+      "combat_round": 1,
+      "turn_index": 0,
+      "crew": [
+        {
+          "id": "pc_1",
+          "handle": "Kestrel",
+          "player_name": "Player 1",
+          "role": "Solo",
+          "role_rank": 4,
+          "playstyle": "Warrior",
+          "ref": 8,
+          "body": 7,
+          "will": 6,
+          "move": 6,
+          "emp": 4,
+          "luck_max": 5,
+          "luck_current": 5,
+          "hp_max": 45,
+          "hp_current": 45,
+          "head_sp_max": 11,
+          "head_sp": 11,
+          "body_sp_max": 11,
+          "body_sp": 11,
+          "humanity_max": 60,
+          "humanity_current": 42,
+          "reputation": 2,
+          "eurobucks": 450,
+          "session_ip": 0,
+          "weapons_summary": "Assault Rifle (5d6), Very Heavy Pistol (4d6), Wolvers (3d6)",
+          "lifepath_note": "Former Militech contractor; Sgt. Rourke recognizes their callsign.",
+          "injuries": []
+        },
+        {
+          "id": "pc_2",
+          "handle": "Zero-Day",
+          "player_name": "Player 2",
+          "role": "Netrunner",
+          "role_rank": 4,
+          "playstyle": "Explorer",
+          "ref": 6,
+          "body": 4,
+          "will": 7,
+          "move": 6,
+          "emp": 6,
+          "luck_max": 6,
+          "luck_current": 6,
+          "hp_max": 40,
+          "hp_current": 40,
+          "head_sp_max": 11,
+          "head_sp": 11,
+          "body_sp_max": 11,
+          "body_sp": 11,
+          "humanity_max": 60,
+          "humanity_current": 48,
+          "reputation": 1,
+          "eurobucks": 320,
+          "session_ip": 0,
+          "weapons_summary": "Heavy Pistol (3d6, ROF 2), Cyberdeck (Sword, Armor, Banhammer, Speedy Gonzalvez)",
+          "lifepath_note": "Tracked BioDyne subnet chatter before Vance even called.",
+          "injuries": []
+        },
+        {
+          "id": "pc_3",
+          "handle": "Spanner",
+          "player_name": "Player 3",
+          "role": "Tech",
+          "role_rank": 4,
+          "playstyle": "Socializer",
+          "ref": 6,
+          "body": 6,
+          "will": 6,
+          "move": 5,
+          "emp": 6,
+          "luck_max": 6,
+          "luck_current": 6,
+          "hp_max": 40,
+          "hp_current": 40,
+          "head_sp_max": 11,
+          "head_sp": 11,
+          "body_sp_max": 11,
+          "body_sp": 11,
+          "humanity_max": 60,
+          "humanity_current": 50,
+          "reputation": 1,
+          "eurobucks": 580,
+          "session_ip": 0,
+          "weapons_summary": "Shotgun (5d6), Techtool, Grapple Gun, EMP Microwaver",
+          "lifepath_note": "Dr. Maya Chen once patched their sister's neural link pro bono.",
+          "injuries": []
+        },
+        {
+          "id": "pc_4",
+          "handle": "Silk",
+          "player_name": "Player 4",
+          "role": "Fixer",
+          "role_rank": 4,
+          "playstyle": "Roleplayer",
+          "ref": 6,
+          "body": 5,
+          "will": 6,
+          "move": 6,
+          "emp": 8,
+          "luck_max": 7,
+          "luck_current": 7,
+          "hp_max": 40,
+          "hp_current": 40,
+          "head_sp_max": 7,
+          "head_sp": 7,
+          "body_sp_max": 11,
+          "body_sp": 11,
+          "humanity_max": 80,
+          "humanity_current": 72,
+          "reputation": 3,
+          "eurobucks": 900,
+          "session_ip": 0,
+          "weapons_summary": "Excellent Heavy Pistol (3d6, +1 Atk), Concealed Blade (2d6)",
+          "lifepath_note": "Owes Chrome Vance a quiet favor from a Watson Night Market deal.",
+          "injuries": []
+        }
+      ],
+      "combatants": [],
+      "cover_objects": [],
+      "net_run": {
+        "active": false,
+        "net_id": null,
+        "netrunner_name": "Netrunner",
+        "interface_rank": 4,
+        "net_actions_max": 3,
+        "net_actions_left": 3,
+        "current_floor": 1,
+        "current_branch": "Main",
+        "demon_rez_max": 0,
+        "demon_rez_current": 0,
+        "demon_actions_left": 0,
+        "cracked_floor_ids": [],
+        "controlled_floor_ids": [],
+        "copied_floor_ids": [],
+        "virus_planted": "",
+        "ice_instances": []
+      },
+      "session_loot": [],
+      "session_log": [],
+      "gm_scratchpad": ""
+    },
     "custom_notes": ""
   },
   {
@@ -1460,8 +1618,8 @@
     "subtitle": "A 3-Episode Street-Level Mini-Campaign & District Sandbox",
     "author": "Night City Studio Sample",
     "version": "v1.0",
-    "created_at": "2026-12-22T10:03:04.949652+00:00",
-    "updated_at": "2026-12-22T10:03:04.949658+00:00",
+    "created_at": "2026-12-22T12:33:46.950803+00:00",
+    "updated_at": "2026-12-22T12:33:46.950807+00:00",
     "adventure_format": "mini_campaign",
     "genre_tags": [
       "Neighborhood Defense",
@@ -1648,42 +1806,42 @@
       ],
       "edges": [
         {
-          "id": "edge_9a016fb8",
+          "id": "edge_c770bcd2",
           "source": "cmp_1",
           "target": "cmp_2",
           "label": "Arms Cache Hit",
           "style": "main"
         },
         {
-          "id": "edge_77182223",
+          "id": "edge_6eb66705",
           "source": "cmp_2",
           "target": "cmp_3",
           "label": "Grid Goes Dark",
           "style": "main"
         },
         {
-          "id": "edge_79b75392",
+          "id": "edge_d0e212f5",
           "source": "cmp_2",
           "target": "cmp_4",
           "label": "Crew Builds Support",
           "style": "secret"
         },
         {
-          "id": "edge_1f7e7d1b",
+          "id": "edge_f660bac9",
           "source": "cmp_4",
           "target": "cmp_5",
           "label": "+Allies in Finale",
           "style": "secret"
         },
         {
-          "id": "edge_f06c232a",
+          "id": "edge_ad1b14cb",
           "source": "cmp_3",
           "target": "cmp_5",
           "label": "Vote Accelerated",
           "style": "main"
         },
         {
-          "id": "edge_786a9a79",
+          "id": "edge_f8fa9006",
           "source": "cmp_5",
           "target": "cmp_6",
           "label": "Resolve Faction Clocks",
@@ -1825,28 +1983,28 @@
           ],
           "edges": [
             {
-              "id": "edge_0b6aea90",
+              "id": "edge_72d01636",
               "source": "ag_e1_1",
               "target": "ag_e1_2",
               "label": "Drive Them Off",
               "style": "main"
             },
             {
-              "id": "edge_ad11f651",
+              "id": "edge_23631662",
               "source": "ag_e1_2",
               "target": "ag_e1_3",
               "label": "Spot Drop Truck",
               "style": "main"
             },
             {
-              "id": "edge_66ef397a",
+              "id": "edge_99726fdc",
               "source": "ag_e1_3",
               "target": "ag_e1_4",
               "label": "Locate Depot",
               "style": "main"
             },
             {
-              "id": "edge_f4b7a93b",
+              "id": "edge_e9a7ebbe",
               "source": "ag_e1_4",
               "target": "ag_e1_5",
               "label": "Return to Block",
@@ -1988,28 +2146,28 @@
           ],
           "edges": [
             {
-              "id": "edge_67d4dc16",
+              "id": "edge_c73f260c",
               "source": "ag_e2_1",
               "target": "ag_e2_2",
               "label": "Assess Crisis",
               "style": "main"
             },
             {
-              "id": "edge_a38fc995",
+              "id": "edge_78c1fdee",
               "source": "ag_e2_2",
               "target": "ag_e2_3",
               "label": "Move on Substation",
               "style": "main"
             },
             {
-              "id": "edge_a423c0fd",
+              "id": "edge_f357ff8e",
               "source": "ag_e2_3",
               "target": "ag_e2_4",
               "label": "Crack Relay Server",
               "style": "main"
             },
             {
-              "id": "edge_e27fcb3d",
+              "id": "edge_5fe33739",
               "source": "ag_e2_4",
               "target": "ag_e2_5",
               "label": "Restore Grid",
@@ -2151,35 +2309,35 @@
           ],
           "edges": [
             {
-              "id": "edge_2ba1b092",
+              "id": "edge_b173dd36",
               "source": "ag_e3_1",
               "target": "ag_e3_2",
               "label": "Social / Media Track",
               "style": "branch"
             },
             {
-              "id": "edge_fd2b8db0",
+              "id": "edge_dc238ca8",
               "source": "ag_e3_1",
               "target": "ag_e3_3",
               "label": "Street Defense Track",
               "style": "main"
             },
             {
-              "id": "edge_a46ee5e7",
+              "id": "edge_155afddd",
               "source": "ag_e3_2",
               "target": "ag_e3_4",
               "label": "Leak Exposes Mercer",
               "style": "branch"
             },
             {
-              "id": "edge_0bd8d8a3",
+              "id": "edge_ffc806b1",
               "source": "ag_e3_3",
               "target": "ag_e3_4",
               "label": "Hold the Line",
               "style": "main"
             },
             {
-              "id": "edge_a1c35609",
+              "id": "edge_826e324f",
               "source": "ag_e3_4",
               "target": "ag_e3_5",
               "label": "Dawn Over The Glen",
@@ -2597,6 +2755,47 @@
       "include_handouts": true,
       "include_gm_reference_appendix": false,
       "cover_motif": "circuit"
+    },
+    "live_session": {
+      "session_number": 1,
+      "session_title": "Session 1",
+      "in_game_time": "2045-10-19 // 23:15 (Night)",
+      "weather": "Red-Tinted Acid Drizzle",
+      "elapsed_seconds": 0,
+      "active_episode_id": null,
+      "active_beat_id": null,
+      "active_location_id": null,
+      "completed_beat_ids": [],
+      "skipped_beat_ids": [],
+      "discovered_clues": [],
+      "given_handout_ids": [],
+      "response_countdown": 0,
+      "combat_round": 1,
+      "turn_index": 0,
+      "crew": [],
+      "combatants": [],
+      "cover_objects": [],
+      "net_run": {
+        "active": false,
+        "net_id": null,
+        "netrunner_name": "Netrunner",
+        "interface_rank": 4,
+        "net_actions_max": 3,
+        "net_actions_left": 3,
+        "current_floor": 1,
+        "current_branch": "Main",
+        "demon_rez_max": 0,
+        "demon_rez_current": 0,
+        "demon_actions_left": 0,
+        "cracked_floor_ids": [],
+        "controlled_floor_ids": [],
+        "copied_floor_ids": [],
+        "virus_planted": "",
+        "ice_instances": []
+      },
+      "session_loot": [],
+      "session_log": [],
+      "gm_scratchpad": ""
     },
     "custom_notes": ""
   }

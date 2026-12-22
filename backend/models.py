@@ -394,6 +394,166 @@ class PdfOptions(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# Live Session / Current Game Manager State (Synced with Adventure)
+# ---------------------------------------------------------------------------
+
+class ActiveInjury(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("inj"))
+    location: Literal["Body", "Head"] = "Body"
+    roll: int = 7
+    name: str = "Foreign Object"
+    effect: str = ""
+    quick_fix: str = "First Aid / Paramedic DV13"
+    treatment: str = ""
+    death_save_mod: int = 0
+    quick_fixed: bool = False
+
+
+class CrewMember(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("pc"))
+    handle: str = "V"
+    player_name: str = ""
+    role: str = "Solo"
+    role_rank: int = 4
+    playstyle: Literal["Warrior", "Socializer", "Explorer", "Roleplayer"] = "Warrior"
+    ref: int = 7
+    body: int = 6
+    will: int = 6
+    move: int = 6
+    emp: int = 6
+    luck_max: int = 6
+    luck_current: int = 6
+    hp_max: int = 40
+    hp_current: int = 40
+    head_sp_max: int = 11
+    head_sp: int = 11
+    body_sp_max: int = 11
+    body_sp: int = 11
+    humanity_max: int = 60
+    humanity_current: int = 45
+    reputation: int = 1
+    eurobucks: int = 500
+    session_ip: int = 0
+    weapons_summary: str = "Heavy Pistol (3d6, ROF 2), Assault Rifle (5d6)"
+    lifepath_note: str = ""
+    injuries: List[ActiveInjury] = Field(default_factory=list)
+
+
+class CombatantWeapon(BaseModel):
+    name: str = "Very Heavy Pistol"
+    damage: str = "4d6"
+    rof: int = 1
+    ammo_max: int = 8
+    ammo_current: int = 8
+    notes: str = ""
+
+
+class Combatant(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("cmb"))
+    source_id: Optional[str] = None  # Links to CrewMember.id or NPC.id
+    name: str = "Combatant"
+    side: Literal["pc", "enemy", "ally", "neutral"] = "enemy"
+    tier: str = "Mook"
+    initiative: int = 10
+    ref: int = 6
+    body: int = 5
+    move: int = 5
+    combat_number: int = 10
+    hp_max: int = 30
+    hp_current: int = 30
+    head_sp_max: int = 7
+    head_sp: int = 7
+    body_sp_max: int = 7
+    body_sp: int = 7
+    death_save_penalty: int = 0
+    is_dead: bool = False
+    statuses: List[str] = Field(default_factory=list)
+    injuries: List[ActiveInjury] = Field(default_factory=list)
+    weapons: List[CombatantWeapon] = Field(default_factory=list)
+    notes: str = ""
+
+
+class CoverOrVehicle(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("cov"))
+    name: str = "Concrete Barricade"
+    kind: Literal["Cover", "Vehicle", "Defense"] = "Cover"
+    hp_max: int = 25
+    hp_current: int = 25
+    move: int = 0
+    notes: str = ""
+
+
+class ActiveIceInstance(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("ice"))
+    floor_id: str = ""
+    floor_number: int = 1
+    branch: str = "Main"
+    name: str = "Hellhound"
+    rez_max: int = 20
+    rez_current: int = 20
+    status: Literal["Waiting", "Active / Chasing", "Slid Away", "Derezzed"] = "Waiting"
+
+
+class LiveNetRun(BaseModel):
+    active: bool = False
+    net_id: Optional[str] = None
+    netrunner_name: str = "Netrunner"
+    interface_rank: int = 4
+    net_actions_max: int = 3
+    net_actions_left: int = 3
+    current_floor: int = 1
+    current_branch: str = "Main"
+    demon_rez_max: int = 0
+    demon_rez_current: int = 0
+    demon_actions_left: int = 0
+    cracked_floor_ids: List[str] = Field(default_factory=list)
+    controlled_floor_ids: List[str] = Field(default_factory=list)
+    copied_floor_ids: List[str] = Field(default_factory=list)
+    virus_planted: str = ""
+    ice_instances: List[ActiveIceInstance] = Field(default_factory=list)
+
+
+class SessionLogEntry(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("log"))
+    time: str = ""
+    category: Literal["story", "combat", "roll", "net", "clock", "loot", "note"] = "note"
+    text: str = ""
+
+
+class SessionLootEntry(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("sloot"))
+    item: str = ""
+    holder: str = "Crew Pool"
+    value_eb: int = 0
+    notes: str = ""
+
+
+class LiveSessionState(BaseModel):
+    session_number: int = 1
+    session_title: str = "Session 1"
+    in_game_time: str = "2045-10-19 // 23:15 (Night)"
+    weather: str = "Red-Tinted Acid Drizzle"
+    elapsed_seconds: int = 0
+    active_episode_id: Optional[str] = None
+    active_beat_id: Optional[str] = None
+    active_location_id: Optional[str] = None
+    completed_beat_ids: List[str] = Field(default_factory=list)
+    skipped_beat_ids: List[str] = Field(default_factory=list)
+    discovered_clues: List[str] = Field(default_factory=list)  # "beatId::clueIndex"
+    given_handout_ids: List[str] = Field(default_factory=list)
+    response_countdown: int = 0  # NCPD / Corp-Sec arrival countdown rounds
+    combat_round: int = 1
+    turn_index: int = 0
+    crew: List[CrewMember] = Field(default_factory=list)
+    combatants: List[Combatant] = Field(default_factory=list)
+    cover_objects: List[CoverOrVehicle] = Field(default_factory=list)
+    net_run: LiveNetRun = Field(default_factory=LiveNetRun)
+    session_loot: List[SessionLootEntry] = Field(default_factory=list)
+    session_log: List[SessionLogEntry] = Field(default_factory=list)
+    gm_scratchpad: str = ""
+
+
+# ---------------------------------------------------------------------------
 # Top-Level Adventure / Campaign Document
 # ---------------------------------------------------------------------------
 
@@ -451,4 +611,5 @@ class AdventureProject(BaseModel):
     handouts: List[Handout] = Field(default_factory=list)
     rewards: RewardsAndAftermath = Field(default_factory=RewardsAndAftermath)
     pdf_options: PdfOptions = Field(default_factory=PdfOptions)
+    live_session: LiveSessionState = Field(default_factory=LiveSessionState)
     custom_notes: str = ""

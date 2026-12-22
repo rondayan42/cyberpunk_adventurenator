@@ -2,7 +2,7 @@
 // - Cache-First + Background Revalidate for static app shell & SRD data (0ms offline launch on iOS/Android!)
 // - ALWAYS bypasses /api/, /assets/, and /exports/ so PC Python Server mode stays 100% live.
 
-const CACHE_NAME = "cpr-adventurenator-v2";
+const CACHE_NAME = "cpr-adventurenator-v3";
 const PRECACHE_URLS = [
   "./index.html",
   "./manifest.json",
@@ -15,6 +15,8 @@ const PRECACHE_URLS = [
   "./js/offline_engine.js",
   "./js/pdf_studio.js",
   "./js/reference_drawer.js",
+  "./js/session_combat.js",
+  "./js/session_manager.js",
   "./js/state.js",
   "./js/world_editors.js",
   "./data/srd_bundle.json",

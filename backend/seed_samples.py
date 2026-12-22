@@ -13,12 +13,14 @@ from backend.models import (
     BeatNode,
     ChatMessage,
     CountdownClock,
+    CrewMember,
     Encounter,
     EncounterUnit,
     Episode,
     Faction,
     FactionRelation,
     Handout,
+    LiveSessionState,
     Location,
     LocationZone,
     LootItem,
@@ -713,6 +715,21 @@ def build_redline_extraction() -> AdventureProject:
         handouts=[hnd_scream, hnd_chat, hnd_memo],
         rewards=rewards,
         pdf_options=PdfOptions(theme="official_red", cover_motif="skyline"),
+        live_session=LiveSessionState(
+            session_number=1,
+            session_title="Session 1: Redline Extraction",
+            in_game_time="2045-10-19 // 22:55 (Night)",
+            weather="Red-Tinted Acid Drizzle",
+            active_episode_id="ep_redline",
+            active_beat_id="beat_1",
+            active_location_id="loc_noodle",
+            crew=[
+                CrewMember(id="pc_1", handle="Kestrel", player_name="Player 1", role="Solo", role_rank=4, playstyle="Warrior", ref=8, body=7, will=6, move=6, emp=4, luck_max=5, luck_current=5, hp_max=45, hp_current=45, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=42, reputation=2, eurobucks=450, weapons_summary="Assault Rifle (5d6), Very Heavy Pistol (4d6), Wolvers (3d6)", lifepath_note="Former Militech contractor; Sgt. Rourke recognizes their callsign."),
+                CrewMember(id="pc_2", handle="Zero-Day", player_name="Player 2", role="Netrunner", role_rank=4, playstyle="Explorer", ref=6, body=4, will=7, move=6, emp=6, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=48, reputation=1, eurobucks=320, weapons_summary="Heavy Pistol (3d6, ROF 2), Cyberdeck (Sword, Armor, Banhammer, Speedy Gonzalvez)", lifepath_note="Tracked BioDyne subnet chatter before Vance even called."),
+                CrewMember(id="pc_3", handle="Spanner", player_name="Player 3", role="Tech", role_rank=4, playstyle="Socializer", ref=6, body=6, will=6, move=5, emp=6, luck_max=6, luck_current=6, hp_max=40, hp_current=40, head_sp_max=11, head_sp=11, body_sp_max=11, body_sp=11, humanity_max=60, humanity_current=50, reputation=1, eurobucks=580, weapons_summary="Shotgun (5d6), Techtool, Grapple Gun, EMP Microwaver", lifepath_note="Dr. Maya Chen once patched their sister's neural link pro bono."),
+                CrewMember(id="pc_4", handle="Silk", player_name="Player 4", role="Fixer", role_rank=4, playstyle="Roleplayer", ref=6, body=5, will=6, move=6, emp=8, luck_max=7, luck_current=7, hp_max=40, hp_current=40, head_sp_max=7, head_sp=7, body_sp_max=11, body_sp=11, humanity_max=80, humanity_current=72, reputation=3, eurobucks=900, weapons_summary="Excellent Heavy Pistol (3d6, +1 Atk), Concealed Blade (2d6)", lifepath_note="Owes Chrome Vance a quiet favor from a Watson Night Market deal."),
+            ],
+        ),
     )
 
 
