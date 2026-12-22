@@ -61,11 +61,28 @@ export const api = {
   _srdCache: null,
 
   async detectMode() {
-    // Allow explicit override via ?mode=offline for testing serverless PWA locally
-    if (new URLSearchParams(window.location.search).get("mode") === "offline") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "offline") {
       this.mode = "offline";
       return this.mode;
     }
+
+    // Only probe the local Python FastAPI server on local/LAN hosts (or explicit ?mode=server).
+    // On GitHub Pages / Cloudflare / public static hosts, boot straight into Offline PWA in 0ms!
+    const host = window.location.hostname;
+    const isLocalHost =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "0.0.0.0" ||
+      host.endsWith(".local") ||
+      /^192\.168\./.test(host) ||
+      /^10\./.test(host);
+
+    if (!isLocalHost && params.get("mode") !== "server") {
+      this.mode = "offline";
+      return this.mode;
+    }
+
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 1400);

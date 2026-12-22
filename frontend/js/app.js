@@ -280,7 +280,16 @@ async function boot() {
 
   // Register Offline PWA Service Worker (safely bypasses /api/* when running on PC Python server)
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").then((reg) => {
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        nw?.addEventListener("statechange", () => {
+          if (nw.state === "installed" && api.isOffline()) {
+            toast("Offline cache ready — safe to use in Airplane Mode!", "ok");
+          }
+        });
+      });
+    }).catch(() => {});
   }
 
   // Detect Mode: PC Python Server (primary for PC) vs Serverless Offline PWA (Phone / GitHub Pages)

@@ -1,10 +1,9 @@
-// Offline Service Worker for Cyberpunk RED Adventurenator PWA
-// Caches all static assets & SRD data for 100% offline phone use,
-// while ALWAYS passing /api/, /assets/, and /exports/ straight through to the Python PC server.
+// Bulletproof Offline Service Worker for Cyberpunk RED Adventurenator PWA
+// - Cache-First + Background Revalidate for static app shell & SRD data (0ms offline launch on iOS/Android!)
+// - ALWAYS bypasses /api/, /assets/, and /exports/ so PC Python Server mode stays 100% live.
 
-const CACHE_NAME = "cpr-adventurenator-v1";
+const CACHE_NAME = "cpr-adventurenator-v2";
 const PRECACHE_URLS = [
-  "./",
   "./index.html",
   "./manifest.json",
   "./css/studio.css",
@@ -25,25 +24,52 @@ const PRECACHE_URLS = [
   "./icons/icon-512.png",
 ];
 
+// Clone response cleanly if redirected (prevents Chrome/Safari navigation crash on cached redirects)
+async function cleanResponse(res) {
+  if (!res || !res.redirected) return res;
+  const body = await res.clone().arrayBuffer();
+  return new Response(body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers,
+  });
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.all(
+        PRECACHE_URLS.map(async (relPath) => {
+          const absUrl = new URL(relPath, self.registration.scope).href;
+          const res = await fetch(absUrl, { cache: "reload" });
+          if (!res.ok) throw new Error(`Precache HTTP ${res.status} for ${absUrl}`);
+          await cache.put(absUrl, await cleanResponse(res));
+        })
+      );
+      await self.skipWaiting();
+    })()
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  // Never cache local Python server API calls or uploads/exports
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Never intercept local PC Python server endpoints
   if (
-    event.request.method !== "GET" ||
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/assets/") ||
     url.pathname.startsWith("/exports/")
@@ -51,16 +77,61 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first with cache fallback so updates apply immediately when online & work offline in airplane mode
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+  // Navigation requests (opening app, reload, Home Screen launch with or without trailing slash)
+  if (req.mode === "navigate") {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const indexUrl = new URL("./index.html", self.registration.scope).href;
+        const cached = await cache.match(indexUrl, { ignoreSearch: true });
+
+        // Kick off background refresh when online
+        const networkPromise = fetch(indexUrl, { cache: "no-cache" })
+          .then(async (res) => {
+            if (res && res.ok) {
+              const cleaned = await cleanResponse(res);
+              await cache.put(indexUrl, cleaned.clone());
+              return cleaned;
+            }
+            return null;
+          })
+          .catch(() => null);
+
+        // Serve cached index.html IMMEDIATELY for instant 0ms offline startup!
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
         }
-        return res;
-      })
-      .catch(() => caches.match(event.request).then((hit) => hit || caches.match("./index.html")))
+        const net = await networkPromise;
+        return net || new Response("Offline — open once while online to cache app.", { status: 503 });
+      })()
+    );
+    return;
+  }
+
+  // Static assets & JSON bundles: Cache-First + Stale-While-Revalidate
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(req, { ignoreSearch: true });
+
+      const networkPromise = fetch(req)
+        .then(async (res) => {
+          if (res && res.ok) {
+            const cleaned = await cleanResponse(res);
+            await cache.put(req, cleaned.clone());
+            return cleaned;
+          }
+          return res;
+        })
+        .catch(() => null);
+
+      if (cached) {
+        event.waitUntil(networkPromise);
+        return cached;
+      }
+      const net = await networkPromise;
+      return net || new Response("", { status: 504, statusText: "Offline" });
+    })()
   );
 });

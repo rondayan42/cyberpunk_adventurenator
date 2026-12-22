@@ -21,10 +21,11 @@ debug.log
 
 # Reference Rulebooks & Generated PDFs
 *.pdf
-exports/
+/exports/
 
-# Local User Projects & Uploaded Assets (auto-created & seeded on startup)
-data/
+# Local User Projects & Uploaded Assets (root only — keep frontend/data/ tracked for Phone PWA!)
+/data/
+!/frontend/data/
 
 # OS & Editors
 .DS_Store
